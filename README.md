@@ -4,8 +4,7 @@
 
 単一HTMLファイル（外部JSライブラリ不使用）で構成されており、スマートフォンでの片手操作からPCのキーボード操作まで軽快に動作します。
 
-🔗 **デモ（GitHub Pages）**：`https://<ユーザー名>.github.io/worlds-flag-journey/`  
-*(※ `<ユーザー名>` をご自身のGitHubユーザー名に書き換えてお使いください)*
+🔗 **デモ（GitHub Pages）**：https://tunatumuLab.github.io/worlds-flag-journey/
 
 ---
 
@@ -49,7 +48,7 @@
 1. 本リポジトリをクローンまたはファイルを配置します（アプリ本体は `index.html` としてルートに配置）。
 2. GitHubリポジトリの **Settings ＞ Pages** を開きます。
 3. **Build and deployment** の Source で `Deploy from a branch` を選び、Branch を `main`（フォルダは `/ (root)`）にして **Save** をクリックします。
-4. 数分後に `https://<ユーザー名>.github.io/worlds-flag-journey/` で公開されます。
+4. 数分後に `https://tunatumuLab.github.io/worlds-flag-journey/` で公開されます。
 
 ---
 
@@ -57,7 +56,7 @@
 
 ```text
 worlds-flag-journey/
-├── index.html          # アプリ本体（単一HTMLファイル）
+├── index.html          # アプリ本体（単一HTMLファイル・OGP設定済み）
 ├── ogp.png             # SNSシェア・GitHub Social Preview用OGP画像（1200×630）
 ├── README.md           # 本ファイル
 └── docs/
