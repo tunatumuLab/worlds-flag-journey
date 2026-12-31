@@ -4,6 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>世界の国旗クイズ DX Complete | 国連加盟193カ国フル収録</title>
+    <!-- OGP / SNSシェア設定 -->
+    <meta name="description" content="国連加盟193カ国を旅するクイズ＆図鑑。今日の3カ国クイズ、そっくり国旗2択チャレンジ、現地語発音・建国年・モチーフ解説・日本との国交の歴史まで収録。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="世界の国旗クイズ | World's Flag Journey">
+    <meta property="og:title" content="世界の国旗クイズ — 国連加盟193カ国を旅するクイズ＆図鑑">
+    <meta property="og:description" content="毎日遊べる今日の3カ国クイズ、厳選20ペアのそっくり国旗2択、全193カ国の詳細図鑑（現地語発音・日本との歴史）を1ページに収録。">
+    <meta property="og:url" content="https://tunatumuLab.github.io/worlds-flag-journey/">
+    <meta property="og:image" content="https://tunatumuLab.github.io/worlds-flag-journey/ogp.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="世界の国旗クイズ — 国連加盟193カ国を旅するクイズ＆図鑑">
+    <meta name="twitter:description" content="毎日3カ国＆そっくり国旗2択＆全193カ国図鑑！現地語発音や日本との歴史も学べる無料Webアプリ。">
+    <meta name="twitter:image" content="https://tunatumuLab.github.io/worlds-flag-journey/ogp.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Noto Sans JP -->
@@ -1082,6 +1097,47 @@
             el.classList.add("animate-pron-highlight");
         }
 
+        // かすれ声・特殊エフェクト系のノベルティボイス（macOS/iOS等）を除外するパターン
+        const NOVELTY_VOICE_PATTERN = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|grandma|grandpa|hysterical|jester|junior|organ|pipe organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+
+        // 英語・各言語で自然で聞きやすい定番ボイスを優先するパターン
+        const PREFERRED_EN_VOICE_PATTERN = /(samantha|google us english|google uk english|ava|allison|daniel|karen|moira|tessa|serena|alex|microsoft jenny|microsoft aria|microsoft guy|microsoft zira|siri)/i;
+        const HIGH_QUALITY_VOICE_PATTERN = /(natural|neural|enhanced|premium|online|google|siri)/i;
+
+        function pickBestVoice(targetLangCode) {
+            if (!cachedVoices || cachedVoices.length === 0) return null;
+            const targetLower = (targetLangCode || "en-US").toLowerCase();
+            const baseLang = targetLower.split("-")[0];
+
+            const candidates = cachedVoices.filter(v => {
+                if (!v.lang) return false;
+                const vLang = v.lang.toLowerCase();
+                return vLang === targetLower || vLang.startsWith(baseLang + "-") || vLang === baseLang;
+            });
+            if (candidates.length === 0) return null;
+
+            let bestVoice = null;
+            let bestScore = -Infinity;
+
+            for (const v of candidates) {
+                const name = v.name || "";
+                const vLang = (v.lang || "").toLowerCase();
+                let score = 0;
+
+                if (NOVELTY_VOICE_PATTERN.test(name)) score -= 1000;
+                if (vLang === targetLower) score += 20;
+                if (baseLang === "en" && PREFERRED_EN_VOICE_PATTERN.test(name)) score += 50;
+                if (HIGH_QUALITY_VOICE_PATTERN.test(name)) score += 30;
+                if (v.default) score += 10;
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestVoice = v;
+                }
+            }
+            return bestVoice;
+        }
+
         function speakText(text, langCode, langLabel, pronElId = "") {
             highlightPronunciation(pronElId);
             if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
@@ -1097,14 +1153,13 @@
                 utter.rate = 0.95;
 
                 const baseLang = (langCode || "en").split("-")[0].toLowerCase();
-                const matched = cachedVoices.find(v => v.lang && v.lang.toLowerCase() === (langCode || "").toLowerCase())
-                    || cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith(baseLang));
+                const matched = pickBestVoice(langCode || "en-US");
                 let fallbackUsed = false;
 
                 if (matched) {
                     utter.voice = matched;
                 } else if (cachedVoices.length > 0) {
-                    const enVoice = cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+                    const enVoice = pickBestVoice("en-US");
                     if (enVoice) {
                         utter.voice = enVoice;
                         utter.lang = enVoice.lang;
