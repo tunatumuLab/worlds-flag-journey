@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界の国旗クイズ DX Complete | 国連加盟193カ国フル収録</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        /* 白地の国旗も見やすい柔らかいグレーのステージ */
+        .flag-stage {
+            background: radial-gradient(circle at center, #eef2f6 0%, #cbd5e1 100%);
+            box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .flag-img {
+            box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.24), 0 4px 10px -2px rgba(15, 23, 42, 0.12);
+            border: 1px solid rgba(15, 23, 42, 0.16);
+            transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .flag-thumb {
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+            border: 1px solid rgba(15, 23, 42, 0.15);
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.97) translateY(6px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        @keyframes pulseSuccess {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes pronHighlight {
+            0% { background-color: #fef08a; transform: scale(1.04); box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.6); }
+            50% { background-color: #fde047; transform: scale(1.02); box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.35); }
+            100% { background-color: transparent; transform: scale(1); box-shadow: none; }
+        }
+
+        @keyframes skeletonPulse {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 0.9; }
+        }
+
+        .animate-pop-in { animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-shake { animation: shake 0.34s ease-in-out; }
+        .animate-pulse-success { animation: pulseSuccess 0.26s ease-in-out; }
+        .animate-pron-highlight { animation: pronHighlight 1.6s ease-out; border-radius: 0.5rem; padding: 2px 6px; }
+        .flag-skeleton { animation: skeletonPulse 1.1s ease-in-out infinite; }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="flex flex-col items-center p-2 sm:p-6">
+
+    <!-- トースト通知 -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-3 rounded-2xl bg-slate-900/95 text-white text-xs sm:text-sm font-semibold shadow-2xl border border-slate-700 max-w-[92vw] text-center leading-relaxed"></div>
+
+    <!-- メインコンテナ -->
+    <div class="w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-white/70 overflow-hidden my-auto">
+
+        <!-- ヘッダー（375px幅でも1行で綺麗に収まる設計） -->
+        <header class="bg-slate-900 text-white px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+            <button type="button" onclick="switchTab('home')" class="flex items-center gap-1.5 min-w-0 shrink-0 text-left hover:opacity-90 transition-opacity" title="トップに戻る">
+                <span class="text-xl sm:text-2xl leading-none" role="img" aria-label="地球">🌍</span>
+                <span class="hidden sm:inline text-base font-extrabold tracking-tight whitespace-nowrap">世界の国旗クイズ</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500 text-white font-bold">193</span>
+            </button>
+
+            <nav class="flex items-center bg-slate-800 p-1 rounded-xl text-[11px] sm:text-xs font-bold gap-0.5 sm:gap-1 min-w-0">
+                <button type="button" id="nav-home" onclick="switchTab('home')" class="px-2 sm:px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition-all whitespace-nowrap">
+                    🎯 クイズ
+                </button>
+                <button type="button" id="nav-daily" onclick="openDailyLobby()" class="px-2 sm:px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all whitespace-nowrap">
+                    📅 今日の3カ国
+                </button>
+                <button type="button" id="nav-encyc" onclick="switchTab('encyc')" class="px-2 sm:px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all whitespace-nowrap">
+                    📖 図鑑
+                </button>
+            </nav>
+
+            <button type="button" onclick="openSettingsModal()" class="flex items-center justify-center w-8 h-8 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors shrink-0 gap-1" title="設定" aria-label="設定">
+                <span>⚙️</span>
+                <span class="hidden sm:inline">設定</span>
+            </button>
+        </header>
+
+        <!-- ==================== 1. トップ画面 ==================== -->
+        <section id="screen-start" class="p-4 sm:p-7 space-y-6 animate-pop-in">
+
+            <!-- 📅 今日の3カ国クイズカード -->
+            <div onclick="openDailyLobby()" class="cursor-pointer relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 text-white p-5 shadow-lg shadow-indigo-500/20 hover:brightness-105 transition-all">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-xs font-extrabold tracking-wide">
+                                📅 毎日更新・デイリー
+                            </span>
+                            <span id="daily-streak-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400/95 text-slate-900 text-xs font-extrabold">
+                                🔥 連続 0 日
+                            </span>
+                            <span id="daily-done-badge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-900 text-xs font-extrabold">
+                                ✅ 本日クリア済
+                            </span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-black tracking-tight">今日の3カ国クイズ</h2>
+                        <p id="daily-date-summary" class="text-xs sm:text-sm text-indigo-100 font-medium"></p>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); openDailyLobby();" class="shrink-0 px-5 py-3 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 active:scale-[0.98] font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-1.5">
+                        <span>挑戦する</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 🏆 193カ国コンプリート進捗ダッシュボード -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">🏅</span>
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">193カ国コンプリート記録</h3>
+                            <p class="text-[11px] text-slate-500">クイズで正解すると図鑑に「✅ 制覇」が刻まれます</p>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span id="comp-total-percent" class="text-lg sm:text-xl font-black text-indigo-600">0%</span>
+                        <span id="comp-total-fraction" class="block text-[11px] font-bold text-slate-500">0 / 193</span>
+                    </div>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="comp-total-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div id="comp-region-bars" class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1"></div>
+            </div>
+
+            <!-- ✨ 特集クイズ -->
+            <div class="space-y-2.5">
+                <label class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                    <span>✨</span> 特集クイズ
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="p-3.5 rounded-2xl border-2 border-amber-200 bg-amber-50/60 text-left flex flex-col justify-between gap-2.5">
+                        <div class="flex items-start gap-3">
+                            <span class="text-2xl shrink-0">🪞</span>
+                            <div class="min-w-0">
+                                <p class="font-extrabold text-slate-800 text-sm">そっくり国旗2択チャレンジ</p>
+                                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">厳選20ペアから2択で出題！回答後に並列比較＆見分けポイントを表示</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="startSpecialQuiz('similar', 10)" class="py-2 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-extrabold text-xs shadow-sm transition-all">
+                                🎯 10問ランダム
+                            </button>
+                            <button type="button" onclick="startSpecialQuiz('similar', 20)" class="py-2 px-2.5 rounded-xl bg-white hover:bg-amber-100 active:scale-[0.98] text-amber-900 border border-amber-300 font-extrabold text-xs transition-all">
+                                🔥 全20ペア挑戦
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="startSpecialQuiz('festivals')" class="p-3.5 rounded-2xl border-2 border-rose-200 bg-rose-50/60 hover:bg-rose-50 hover:border-rose-400 active:scale-[0.99] text-left transition-all flex items-start gap-3">
+                        <span class="text-2xl shrink-0">🎊</span>
+                        <div class="min-w-0">
+                            <p class="font-extrabold text-slate-800 text-sm">世界の祝祭・風習特集</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">死者の日・夏至祭・12粒のブドウなど世界の季節イベントから10問！</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 通常クイズ設定 -->
+            <div class="space-y-5">
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <label class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                            <span>🗺️</span> 出題地域を選択
+                        </label>
+                        <span id="region-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                            国連加盟 全193カ国収録
+                        </span>
+                    </div>
+                    <div id="region-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                </div>
+
+                <div>
+                    <label class="text-sm font-bold text-slate-700 flex items-center gap-1.5 mb-2.5">
+                        <span>⚡</span> モード・問題数を選択
+                    </label>
+                    <div id="mode-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shadow-sm">🏆</div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-500">選択中ルールのハイスコア</p>
+                            <p id="start-highscore-rule" class="text-xs text-slate-400">全世界 / 10問チャレンジ</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span id="start-highscore-val" class="text-2xl font-black text-slate-800">--</span>
+                        <span class="text-xs font-bold text-slate-500 ml-0.5">pt</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="startNormalQuiz()" class="w-full py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-lg transition-all flex items-center justify-center gap-2">
+                    <span>通常クイズをスタート</span>
+                    <span>→</span>
+                </button>
+            </div>
+
+            <p class="text-center text-xs text-slate-400">
+                💡 PCでは <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-600 font-mono">1</kbd>〜<kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-600 font-mono">4</kbd> で回答、<kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-600 font-mono">Enter</kbd> で次へ進めます
+            </p>
+        </section>
+
+        <!-- ==================== 2. 今日の3カ国ロビー画面 ==================== -->
+        <section id="screen-daily-lobby" class="hidden p-4 sm:p-7 space-y-5 animate-pop-in">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <span class="text-xs font-extrabold text-indigo-600 uppercase tracking-wider">Daily 3 Countries</span>
+                    <h2 id="daily-lobby-title" class="text-xl sm:text-2xl font-black text-slate-800">📅 今日の3カ国クイズ</h2>
+                </div>
+                <button type="button" onclick="switchTab('home')" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-lg bg-slate-100">
+                    ← トップへ
+                </button>
+            </div>
+
+            <!-- 日付ピッカー -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700">
+                    <span>🗓️ 別の日付を見る：</span>
+                    <input type="date" id="daily-date-picker" onchange="onDailyDateChange()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-semibold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <button type="button" id="btn-reset-today" onclick="resetDailyToToday()" class="px-3 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold text-xs transition-colors">
+                    今日に戻す
+                </button>
+            </div>
+
+            <!-- その日の3カ国のテーマ（ネタバレ防止ヒントのみ） -->
+            <div class="space-y-2.5">
+                <p class="text-xs font-bold text-slate-500">この日に選出された3カ国のテーマ（国名はクイズのあとのお楽しみ！）：</p>
+                <div id="daily-preview-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- ストリーク・達成状況 -->
+            <div class="rounded-2xl p-4 bg-indigo-50/70 border border-indigo-100 flex items-center justify-between text-sm">
+                <div>
+                    <p class="text-xs font-bold text-indigo-700">現在の連続プレイ記録</p>
+                    <p id="daily-lobby-streak" class="text-lg font-black text-indigo-950">🔥 0 日連続</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs font-bold text-indigo-700">この日のベスト</p>
+                    <p id="daily-lobby-best" class="text-lg font-black text-indigo-950">未挑戦</p>
+                </div>
+            </div>
+
+            <button type="button" onclick="startDailyQuiz()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-lg shadow-indigo-500/25 transition-all">
+                🚀 この日の3問に挑戦する
+            </button>
+        </section>
+
+        <!-- ==================== 3. クイズ画面 ==================== -->
+        <section id="screen-quiz" class="hidden p-4 sm:p-7 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <div class="flex items-center gap-2">
+                    <span id="quiz-progress-text" class="px-3 py-1 rounded-full bg-slate-100 font-bold text-slate-700 text-xs sm:text-sm">
+                        第 1 / 10 問
+                    </span>
+                    <span id="quiz-combo-badge" class="hidden px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 font-extrabold text-xs">
+                        🔥 0 コンボ
+                    </span>
+                </div>
+                <div class="font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100 text-xs sm:text-sm">
+                    <span id="quiz-score-text">0</span> <span class="text-xs font-semibold">pt</span>
+                </div>
+            </div>
+
+            <!-- デイリー・特集モード用バナー -->
+            <div id="quiz-daily-banner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-900">
+                <span id="quiz-daily-banner-text"></span>
+            </div>
+
+            <!-- 進捗バー -->
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="quiz-progress-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- 国旗ステージ（スケルトン表示＆フェードインでチラつき完全防止） -->
+            <div class="flag-stage rounded-2xl p-5 sm:p-7 flex flex-col items-center justify-center min-h-[195px] sm:min-h-[225px] relative">
+                <div id="quiz-flag-skeleton" class="hidden absolute inset-0 flex items-center justify-center">
+                    <div class="flag-skeleton w-48 sm:w-60 h-32 sm:h-40 rounded-xl bg-slate-300/80 border border-slate-400/20"></div>
+                </div>
+                <img id="quiz-flag-img" src="" alt="国旗" class="flag-img max-h-[145px] sm:max-h-[175px] w-auto rounded-lg object-contain bg-white opacity-0" />
+                <div id="quiz-flag-fallback" class="hidden text-8xl sm:text-9xl select-none drop-shadow-md"></div>
+                <div id="quiz-result-stamp" class="hidden absolute top-3 right-3 px-3 py-1 rounded-full font-black text-xs sm:text-sm shadow-md"></div>
+            </div>
+
+            <!-- 選択肢ボタン -->
+            <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+            <!-- 回答後フィードバック＆詳細解説パネル（上部＆最下部に「次の問題へ」配置） -->
+            <div id="quiz-feedback" class="hidden rounded-2xl border overflow-hidden animate-pop-in">
+                <div id="feedback-header" class="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <p id="feedback-title" class="font-extrabold text-sm sm:text-base"></p>
+                    <button type="button" onclick="nextQuestion()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow transition-all flex items-center gap-1.5">
+                        <span class="btn-next-label">次の問題へ</span>
+                        <span class="text-[11px] text-slate-400 hidden sm:inline">(Enter)</span>
+                    </button>
+                </div>
+                <div id="feedback-detail-body" class="bg-white p-4 border-t border-slate-100 text-sm"></div>
+                <div class="bg-slate-50 px-4 py-3 border-t border-slate-200/80">
+                    <button type="button" onclick="nextQuestion()" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow transition-all flex items-center justify-center gap-1.5">
+                        <span class="btn-next-label">次の問題へ</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-1 text-center">
+                <button type="button" onclick="switchTab('home')" class="text-xs font-semibold text-slate-400 hover:text-slate-600 transition-colors">
+                    ← クイズを中断してトップに戻る
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 4. 結果画面 ==================== -->
+        <section id="screen-result" class="hidden p-4 sm:p-7 space-y-6 animate-pop-in">
+            <div class="text-center space-y-2">
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <span id="result-new-record" class="hidden px-3 py-1 rounded-full bg-amber-100 text-amber-700 font-extrabold text-xs tracking-wide">
+                        🎉 NEW HIGH SCORE!
+                    </span>
+                    <span id="result-daily-badge" class="hidden px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-xs tracking-wide">
+                        🏅 デイリー達成！
+                    </span>
+                    <span id="result-newly-mastered-badge" class="hidden px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-xs tracking-wide">
+                        ✨ 新規制覇 +0カ国
+                    </span>
+                </div>
+                <p id="result-rule-label" class="text-xs font-bold text-slate-500 uppercase tracking-wider"></p>
+                <div class="flex items-center justify-center gap-4 py-2">
+                    <div id="result-rank-badge" class="w-20 h-20 rounded-2xl flex items-center justify-center text-5xl font-black shadow-lg border-2">S</div>
+                    <div class="text-left">
+                        <p class="text-xs font-bold text-slate-500">最終スコア</p>
+                        <p class="text-4xl font-black text-slate-800 leading-none">
+                            <span id="result-score">0</span><span class="text-base font-bold text-slate-500 ml-1">pt</span>
+                        </p>
+                        <p id="result-comment" class="text-xs font-semibold text-indigo-600 mt-1"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-500 mb-1">正解数</p>
+                    <p id="result-correct" class="text-lg sm:text-xl font-black text-slate-800">0 / 10</p>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-500 mb-1">正答率</p>
+                    <p id="result-accuracy" class="text-lg sm:text-xl font-black text-emerald-600">0%</p>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-500 mb-1">最大コンボ</p>
+                    <p id="result-max-combo" class="text-lg sm:text-xl font-black text-orange-500">0</p>
+                </div>
+            </div>
+
+            <div id="result-review-container" class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 id="result-review-title" class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                        <span>📝</span> 間違えた問題の復習
+                    </h3>
+                    <span class="text-[11px] text-slate-400">タップで詳細・発音・日本との歴史を確認</span>
+                </div>
+                <div id="result-review-list" class="max-h-72 overflow-y-auto space-y-2 pr-1"></div>
+            </div>
+
+            <div id="result-perfect-box" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
+                <p class="text-emerald-800 font-bold text-sm">✨ パーフェクト！すべての国旗を正解しました！</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <button type="button" onclick="retryLastMode()" class="py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold shadow-md transition-all">
+                    🔄 もう一度挑戦
+                </button>
+                <button type="button" onclick="switchTab('home')" class="py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold transition-all">
+                    🏠 トップに戻る
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 5. 国旗図鑑（全193カ国）画面 ==================== -->
+        <section id="screen-encyc" class="hidden p-4 sm:p-7 space-y-4 animate-pop-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                        <span>📖</span> 世界の国旗図鑑（全193カ国）
+                    </h2>
+                    <p class="text-xs text-slate-500">国名・首都・言語・モチーフ・日本との歴史・姉妹都市で横断検索できます</p>
+                </div>
+                <span id="encyc-count" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 self-start sm:self-auto">
+                    193カ国表示中
+                </span>
+            </div>
+
+            <div class="space-y-2.5">
+                <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+                    <input type="text" id="encyc-search" oninput="onEncycSearchInput()" placeholder="国名・首都・言語・モチーフ・姉妹都市（例：太陽、京都、JICA）で検索..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div id="encyc-region-filters" class="flex flex-wrap gap-1.5"></div>
+                    <button type="button" id="encyc-unmastered-btn" onclick="toggleEncycUnmastered()" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition-all">
+                        ⬜ 未正解のみ表示
+                    </button>
+                </div>
+            </div>
+
+            <div id="encyc-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+        </section>
+
+    </div>
+
+    <!-- フッター（画像出典・クレジット） -->
+    <footer class="w-full max-w-3xl mt-4 px-2 text-center text-[11px] text-slate-500 space-y-1">
+        <p>
+            国旗画像出典：
+            <a href="https://flagpedia.net/download/api" target="_blank" rel="noopener noreferrer" class="underline hover:text-indigo-600 font-semibold">FlagCDN (Flagpedia.net)</a>
+            ／ 収録データ：国連加盟 全193カ国
+        </p>
+    </footer>
+
+    <!-- ==================== 詳細モーダル（図鑑・復習用） ==================== -->
+    <div id="detail-modal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) closeModal()">
+        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 animate-pop-in">
+            <div class="sticky top-0 z-10 bg-white/95 backdrop-blur px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="modal-title" class="font-extrabold text-slate-800 text-base sm:text-lg flex items-center gap-2"></h3>
+                <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center" aria-label="閉じる">✕</button>
+            </div>
+            <div id="modal-body" class="p-5 space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- ==================== 設定モーダル ==================== -->
+    <div id="settings-modal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) closeSettingsModal()">
+        <div class="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 animate-pop-in">
+            <div class="sticky top-0 z-10 bg-white/95 backdrop-blur px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-extrabold text-slate-800 text-base flex items-center gap-2">
+                    <span>⚙️</span> 音声・データ設定
+                </h3>
+                <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center" aria-label="閉じる">✕</button>
+            </div>
+            <div class="p-5 space-y-4 text-sm">
+                <!-- 効果音設定 -->
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div>
+                        <p class="font-bold text-slate-800">効果音（ピンポン・ブザー）</p>
+                        <p class="text-xs text-slate-500">軽量なWeb Audio APIで再生</p>
+                    </div>
+                    <button type="button" id="settings-sound-btn" onclick="toggleSound()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs transition-colors">
+                        🔊 オン
+                    </button>
+                </div>
+
+                <!-- 読み上げ音声テスト -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <p class="font-bold text-slate-800">現地語・英語の読み上げテスト</p>
+                            <p class="text-xs text-slate-500">ブラウザの音声合成が使えるか確認</p>
+                        </div>
+                        <button type="button" onclick="runAudioTest()" class="px-3 py-1.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-xs shrink-0 transition-colors">
+                            🔊 テスト再生
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                        ※ iPhoneの消音モード中や埋め込み画面ではOS仕様で読み上げが制限されます（その場合はカタカナ発音ガイドがハイライトされます）。
+                    </p>
+                </div>
+
+                <!-- アプリ内蔵の自己診断（ハーネス） -->
+                <div class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <p class="font-bold text-indigo-950 text-xs">🛠️ データ＆動作の自己診断</p>
+                            <p class="text-[11px] text-slate-600">193カ国・そっくりペア・366日選出を点検</p>
+                        </div>
+                        <button type="button" onclick="runSelfDiagnostics()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shrink-0 transition-colors">
+                            診断を実行
+                        </button>
+                    </div>
+                    <div id="self-diag-result" class="hidden text-[11px] bg-white rounded-xl p-2.5 border border-indigo-100 space-y-1 font-mono leading-relaxed"></div>
+                </div>
+
+                <!-- 画像出典・クレジット -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1 text-xs text-slate-600">
+                    <p class="font-bold text-slate-800">🖼️ 出典・クレジット</p>
+                    <p>
+                        国旗画像は <a href="https://flagpedia.net/download/api" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-semibold hover:text-indigo-800">FlagCDN（Flagpedia.net）</a> の公開APIを使用しています。
+                    </p>
+                    <p class="text-[11px] text-slate-500">
+                        ※ 画像が読み込めない環境ではUnicode国旗絵文字へ自動フォールバックします。
+                    </p>
+                </div>
+
+                <!-- 進捗リセット（2段階確認でalert/confirm不使用） -->
+                <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-2">
+                    <p class="font-bold text-rose-900 text-xs">データ管理</p>
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs text-slate-600">193カ国のコンプリート記録をリセット</p>
+                        <button type="button" id="btn-reset-progress" onclick="handleResetProgressClick()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-100 border border-rose-300 text-rose-700 font-bold text-xs shrink-0 transition-colors">
+                            記録をリセット
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        "use strict";
+
+        // =========================================================================
+        // 1. 基本定数・地域・モード定義 & 激似国旗ペア
+        // =========================================================================
+        const STORAGE_KEY = "worldFlagQuizDX_v5";
+
+        const REGIONS = [
+            { id: "all", label: "全世界", icon: "🌍" },
+            { id: "asia", label: "アジア", icon: "🏯" },
+            { id: "europe", label: "ヨーロッパ", icon: "🏰" },
+            { id: "africa", label: "アフリカ", icon: "🦁" },
+            { id: "americas", label: "南北アメリカ", icon: "🗽" },
+            { id: "oceania", label: "オセアニア", icon: "🦘" }
+        ];
+
+        const REGION_NAMES = {
+            asia: "アジア",
+            europe: "ヨーロッパ",
+            africa: "アフリカ",
+            americas: "南北アメリカ",
+            oceania: "オセアニア"
+        };
+
+        const MODES = [
+            { id: "q10", label: "10問チャレンジ", desc: "サクッと10問に挑戦", type: "count", limit: 10 },
+            { id: "q20", label: "20問チャレンジ", desc: "たっぷり20問に挑戦", type: "count", limit: 20 },
+            { id: "unmastered", label: "未正解のみ挑戦", desc: "193カ国制覇向け（最大20問）", type: "unmastered", limit: 20 }
+        ];
+
+        // 激似国旗ペア（厳選20ペア：通常クイズでは同時出題を防止、そっくり特集では2択＋並列比較で出題）
+        const SIMILAR_FLAG_PAIRS = [
+            { codes: ["td", "ro"], tip: "左の青色がチャドの方がわずかに濃い紺色寄りです。" },
+            { codes: ["id", "mc"], tip: "縦横比が違います。モナコは4:5で正方形に近く、インドネシアは2:3で横長です。" },
+            { codes: ["id", "pl"], tip: "赤と白の上下が逆です。インドネシアは上が赤、ポーランドは下が赤です。" },
+            { codes: ["ie", "ci"], tip: "緑とオレンジの左右が逆です。アイルランドは左が緑、コートジボワールは左がオレンジです。" },
+            { codes: ["au", "nz"], tip: "星の数と色が違います。ニュージーランドは白い縁取りの赤い4つ星、オーストラリアは白い6つ星です。" },
+            { codes: ["bh", "qa"], tip: "ギザギザの数がバーレーンは5つ、カタールは9つ。カタールは赤紫（えび茶色）でより横長です。" },
+            { codes: ["nl", "lu"], tip: "下の青色が違います。ルクセンブルクは明るい水色、オランダは濃い青です。" },
+            { codes: ["ml", "gn"], tip: "緑・黄・赤の並びが左右逆です。マリは左が緑、ギニアは左が赤です。" },
+            { codes: ["sn", "cm"], tip: "中央の星がセネガルは緑、カメルーンは黄で、三色の並び順も異なります。" },
+            { codes: ["it", "mx"], tip: "メキシコは中央にワシとヘビの紋章があり、緑もイタリアよりやや濃い色合いです。" },
+            { codes: ["ru", "si"], tip: "スロベニアは白・青・赤の三色旗の左上に、トリグラフ山の紋章が入っています。" },
+            { codes: ["ru", "sk"], tip: "スロバキアは白・青・赤の三色旗の左寄りに、複十字（ロレーヌ十字）の紋章があります。" },
+            { codes: ["si", "sk"], tip: "紋章の位置とデザインが違います。スロベニアは左上に小さく、スロバキアは中央やや左に大きめです。" },
+            { codes: ["no", "is"], tip: "赤と青の配色が逆です。ノルウェーは赤地に青十字、アイスランドは青地に赤十字です。" },
+            { codes: ["fi", "se"], tip: "色違いの北欧十字です。フィンランドは白地に青十字、スウェーデンは青地に黄十字です。" },
+            { codes: ["co", "ec"], tip: "エクアドルは中央にコンドルの国章があり、黄色の幅もコロンビアほど広くありません。" },
+            { codes: ["co", "ve"], tip: "ベネズエラは中央の青帯に白い星がアーチ状に8つ並び、黄・青・赤の3色の幅が均等です。" },
+            { codes: ["jp", "pw"], tip: "配置と色が違います。日本は白地に中央の赤い丸、パラオは水色地に黄色い満月で、風にはためいた時に中央に見えるよう少し左寄りです。" },
+            { codes: ["jp", "bd"], tip: "色違いの日章デザインです。バングラデシュは深緑地に赤い丸で、風にはためいた時に中央に見えるよう少し左寄りに配置されています。" },
+            { codes: ["sv", "ni"], tip: "どちらも青白青の横三色で中央に紋章がありますが、ニカラグアは三角形の紋章に虹と5つの火山が描かれます。" }
+        ];
+
+        function areSimilarFlags(codeA, codeB) {
+            return SIMILAR_FLAG_PAIRS.some(p => p.codes.includes(codeA) && p.codes.includes(codeB));
+        }
+
+        function codeToEmoji(code) {
+            return code.toUpperCase().replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+        }
+
+        // =========================================================================
+        // 2. 国連加盟 全193カ国データベース（姉妹都市は実在ペアのみ・ダミー文なし）
+        // [code, region, nameJa, nameEn, nameLocal, lang, langCode, pronJa, capJa, capEn, capLocal, capPron, founded, mmdd, annivName, annivHint, motif, jpHistory, sisterCities]
+        // =========================================================================
+        const RAW_COUNTRIES = [
+            // --- アジア (47カ国) ---
+            ["af","asia","アフガニスタン","Afghanistan","افغانستان","ダリー語・パシュトー語","fa-IR","アフガーニスターン","カブール","Kabul","کابل","カーブル","1919年独立","08-19","独立記念日","中央・南アジアの独立記念日","黒は過去、赤は独立の犠牲、緑は繁栄とイスラムを象徴。","1930年国交樹立。中村哲医師の灌漑事業やJICAの復興支援で深い縁。",""],
+            ["am","asia","アルメニア","Armenia","Հայաստան","アルメニア語","hy-AM","ハヤスタン","エレバン","Yerevan","Երևան","イェレヴァン","1991年独立","09-21","独立記念日","コーカサス山脈の国の独立記念日","赤は高原と自由、青は平和な空、オレンジは勤勉と創造性を表す。","1992年国交樹立。IT分野や防災技術で協力が進む。",""],
+            ["az","asia","アゼルバイジャン","Azerbaijan","Azərbaycan","アゼルバイジャン語","az-AZ","アゼルバイジャン","バクー","Baku","Bakı","バク","1991年独立","05-28","独立記念日","カスピ海沿岸の国の独立記念日","青はテュルク系、赤は近代化、緑はイスラム。三日月と八芒星を配す。","1992年国交樹立。カスピ海エネルギー開発やインフラ整備で連携。","伊東市（静岡）—イスマイル"],
+            ["bh","asia","バーレーン","Bahrain","البحرين","アラビア語","ar-SA","アル・バフライン","マナーマ","Manama","المنامة","マナーマ","1971年独立","12-16","建国記念日","ペルシャ湾の島国の建国記念日","赤は伝統、白は平和。5つの白いギザギザはイスラムの五行を象徴。","1972年国交樹立。中東の金融拠点として日系企業も多く進出。",""],
+            ["bd","asia","バングラデシュ","Bangladesh","বাংলাদেশ","ベンガル語","bn-BD","バングラデシュ","ダッカ","Dhaka","ঢাকা","ダッカ","1971年独立","03-26","独立記念日","南アジアの大河デルタの国の独立記念日","緑は豊かな大地、赤い円は独立のために昇る太陽と犠牲を象徴。風にはためいたときに中央に見えるよう、あえて旗竿側（左寄り）に配置されている。","1972年国交樹立。日本のODAによるダッカ都市鉄道整備など緊密。",""],
+            ["bt","asia","ブータン","Bhutan","འབྲུག་ཡུལ་","ゾンカ語","dz-BT","ドゥク・ユル","ティンプー","Thimphu","ཐིམ་ཕུ","ティンプー","1907年建国","12-17","建国記念日","ヒマラヤの「雷龍の国」の建国記念日","黄は国王、オレンジは仏教、白い龍（ドゥク）は純潔と守護を表す。","1986年国交樹立。農業指導者・西岡京治氏の功績が今も語り継がれる。",""],
+            ["bn","asia","ブルネイ","Brunei","Brunei Darussalam","マレー語","ms-MY","ブルネイ・ダルサラーム","バンダルスリブガワン","Bandar Seri Begawan","Bandar Seri Begawan","バンダル・スリ・ブガワン","1984年独立","02-23","建国記念日","ボルネオ島北部の国の建国記念日","黄はスルタン、白黒の斜線は大臣、中央の国章は平和と繁栄を象徴。","1984年国交樹立。LNG（液化天然ガス）の長年の重要な供給国。",""],
+            ["kh","asia","カンボジア","Cambodia","កម្ពុជា","クメール語","km-KH","カンプチア","プノンペン","Phnom Penh","ភ្នំពេញ","プノンペン","1953年独立","11-09","独立記念日","世界遺産の寺院が描かれた国の独立記念日","青は王室、赤は国民、中央の白いアンコール・ワットは文化遺産を象徴。","1953年国交樹立。PKO派遣やアンコール遺跡修復、きずな橋建設で深い絆。","北九州市—プノンペン"],
+            ["cn","asia","中国","China","中国","中国語","zh-CN","ジョングオ","北京","Beijing","北京","ベイジン","1949年建国","10-01","国慶節","東アジアの大国の建国記念日","赤は革命、大星は指導力、4つの小星は国民の団結を象徴。","1972年日中国交正常化。2000年以上の歴史的・文化的交流を持つ隣国。","東京都—北京市、横浜市—上海市、京都市—西安市"],
+            ["cy","asia","キプロス","Cyprus","Κύπρος / Kıbrıs","ギリシャ語・トルコ語","el-GR","キプロス","ニコシア","Nicosia","Λευκωσία","レフコシア","1960年独立","10-01","独立記念日","地中海東部の島国の独立記念日","白地に銅色の国土（島名の由来は銅）と平和を願うオリーブの枝。","1962年国交樹立。海運や観光分野で良好な関係を維持。",""],
+            ["ge","asia","ジョージア","Georgia","საქართველო","ジョージア語","ka-GE","サカルトヴェロ","トビリシ","Tbilisi","თბილისი","トビリシ","1991年独立","05-26","独立記念日","ワイン発祥の地ともいわれる国の独立記念日","白地に赤の大きな十字と4つの小十字（エルサレム十字）を配す。","1992年国交樹立。大相撲の栃ノ心関やワイン文化を通じて親日感情が高い。","大月市（山梨）—ムツヘタ"],
+            ["in","asia","インド","India","भारत","ヒンディー語・英語","hi-IN","バーラト","ニューデリー","New Delhi","नई दिल्ली","ニューデリー","1947年独立","08-15","独立記念日","世界最多の人口を誇る南アジアの大国の独立記念日","サフラン色は勇気、白は平和、緑は大地、中央の法輪は進歩を表す。","1952年国交樹立。新幹線方式の高速鉄道協力やIT人材交流が活発。","神戸市—ムンバイ、横浜市—ムンバイ、京都市—バラナシ"],
+            ["id","asia","インドネシア","Indonesia","Indonesia","インドネシア語","id-ID","インドネシア","ジャカルタ","Jakarta","Jakarta","ジャカルタ","1945年独立","08-17","独立記念日","1万7千以上の島々からなる国の独立記念日","赤は勇気と情熱、白は純潔と誠実を表す伝統的な二色旗。","1958年国交樹立。東南アジア最大の親日国の一つで経済・文化交流が盛ん。","東京都—ジャカルタ、大阪市—スラバヤ、京都市—ジョグジャカルタ"],
+            ["ir","asia","イラン","Iran","ایران","ペルシャ語","fa-IR","イーラーン","テヘラン","Tehran","تهران","テヘラーン","1979年革命","02-11","イスラム革命記念日","シルクロードの要衝だった国の記念日","緑はイスラムと成長、白は平和、赤は勇気。中央に国章を配す。","1929年国交樹立。古来ペルシャ文化がシルクロードを経て日本に伝来。",""],
+            ["iq","asia","イラク","Iraq","العراق","アラビア語・クルド語","ar-SA","アル・イラーク","バグダッド","Baghdad","بغداد","バグダード","1932年独立","10-03","建国記念日","メソポタミア文明の地の建国記念日","汎アラブ色（赤・白・黒・緑）にアラビア文字で「神は偉大なり」。","1939年国交樹立。復興支援やエネルギー分野での協力が続く。",""],
+            ["il","asia","イスラエル","Israel","ישראל","ヘブライ語","he-IL","イスラエル","エルサレム","Jerusalem","ירושלים","イェルシャライム","1948年建国","05-14","独立宣言記念日","地中海東岸の歴史ある国の独立宣言記念日","白い祈りのショール（タリート）を模した青線と中央のダビデの星。","1952年国交樹立。先端ITやスタートアップ分野での連携が進む。","横浜市—テルアビブ"],
+            ["jp","asia","日本","Japan","日本","日本語","ja-JP","ニホン / ニッポン","東京","Tokyo","東京","トウキョウ","紀元前660年（神話）","02-11","建国記念の日","東アジアの島国の建国記念の日","白地は純潔と平和、中央の赤い円（日の丸）は昇る太陽を象徴。","私たちの国。世界中の国々と外交・文化・経済の絆を結んでいます。","東京都—ニューヨーク・パリ・ソウルなど世界12都市"],
+            ["jo","asia","ヨルダン","Jordan","الأردن","アラビア語","ar-SA","アル・ウルドゥン","アンマン","Amman","عمان","アンマーン","1946年独立","05-25","独立記念日","ペトラ遺跡で有名な中東の王国の独立記念日","汎アラブ色と赤い三角形、イスラムのコーラン開端章の7節を示す七芒星。","1954年国交樹立。王室と日本の皇室の親交が深く、中東安定の要。",""],
+            ["kz","asia","カザフスタン","Kazakhstan","Қазақстан","カザフ語・ロシア語","kk-KZ","カザフスタン","アスタナ","Astana","Астана","アスタナ","1991年独立","12-16","独立記念日","中央アジア最大の面積を誇る国の独立記念日","空色は平和と団結、金の太陽とステップワシは自由と飛躍を象徴。","1992年国交樹立。首都アスタナの基本計画を黒川紀章氏が設計した縁。",""],
+            ["kw","asia","クウェート","Kuwait","الكويت","アラビア語","ar-SA","アル・クワイト","クウェート市","Kuwait City","مدينة الكويت","クワイト","1961年独立","02-25","建国記念日","アラビア半島北東部の産油国の建国記念日","緑は肥沃な大地、白は誠実、赤は勇気、黒は敵への勝利を表す。","1961年国交樹立。東日本大震災時に多額の原油支援を行った親日国。",""],
+            ["kg","asia","キルギス","Kyrgyzstan","Кыргызстан","キルギス語","ky-KG","クルグズスタン","ビシュケク","Bishkek","Бишкек","ビシュケク","1991年独立","08-31","独立記念日","天山山脈の懐に抱かれた国の独立記念日","赤は勇気、40条の光を持つ太陽は40部族、中央は遊牧民のテント天窓。","1992年国交樹立。一村一品運動などJICAの協力が深く根付く親日国。",""],
+            ["la","asia","ラオス","Laos","ລາວ","ラオス語","lo-LA","ラーオ","ビエンチャン","Vientiane","ວຽງຈັນ","ヴィエンチャン","1975年建国","12-02","建国記念日","メコン川が流れる東南アジア唯一の内陸国の建国記念日","赤は独立の犠牲、青はメコン川と繁栄、白い円は団結と満月を象徴。","1955年国交樹立。国際空港や橋梁建設など日本の支援が深く根付く。","京都市—ビエンチャン（パートナーシティ）"],
+            ["lb","asia","レバノン","Lebanon","لبنان","アラビア語","ar-SA","ルブナーン","ベイルート","Beirut","بيروت","ベイルート","1943年独立","11-22","独立記念日","国旗の中央に有名な樹木が描かれた国の独立記念日","赤は独立への犠牲、白は雪と平和、中央のレバノン杉は永遠と不滅の象徴。","1954年国交樹立。地中海の商業・文化交流拠点として関係を維持。",""],
+            ["my","asia","マレーシア","Malaysia","Malaysia","マレー語","ms-MY","マレーシア","クアラルンプール","Kuala Lumpur","Kuala Lumpur","クアラルンプール","1957年独立","08-31","独立記念日","多民族が共生する東南アジアの国の独立記念日","14本の紅白の縞と14芒星は連邦の団結、三日月はイスラム、黄は王室。","1957年国交樹立。ルックイースト政策で多くの留学生が来日。","大阪市—クアラルンプール（ビジネスパートナー）"],
+            ["mv","asia","モルディブ","Maldives","ދިވެހިރާއްޖެ","ディベヒ語","dv-MV","ディヴェヒ・ラーッジェ","マレ","Malé","މާލެ","マレ","1965年独立","07-26","独立記念日","インド洋の美しい環礁の島国の独立記念日","赤は英雄の勇気、緑はヤシと平和、白い三日月はイスラムを象徴。","1967年国交樹立。日本のODAによるマレ島護岸堤防が津波から首都を守った。",""],
+            ["mn","asia","モンゴル","Mongolia","Монгол Улс","モンゴル語","mn-MN","モンゴル・ウルス","ウランバートル","Ulaanbaatar","Улаанбаатар","ウラーンバートル","1921年革命","07-11","ナーダム（革命記念日）","大草原の遊牧文化が息づく国の国民的祝祭日","青は永遠の青空、赤は進歩、左端の黄色いソヨンボは自由と独立の象徴。","1972年国交樹立。大相撲の力士たちの活躍もあり極めて親日的な関係。","都城市（宮崎）—ウランバートル"],
+            ["mm","asia","ミャンマー","Myanmar","မြန်မာ","ビルマ語","my-MM","ミャンマー","ネピドー","Naypyidaw","နေပြည်တော်","ネピドー","1948年独立","01-04","独立記念日","黄金のパゴダが輝く東南アジアの国の独立記念日","黄は団結、緑は平和と豊かな自然、赤は勇気、白い星は連邦の一体性。","1954年国交樹立。長年の人的・文化的交流の歴史を持つ。",""],
+            ["np","asia","ネパール","Nepal","नेपाल","ネパール語","ne-NP","ネパール","カトマンズ","Kathmandu","काठमाडौँ","カトマンズ","1768年統一","09-20","憲法記念日","世界で唯一の長方形ではない国旗を持つ国の記念日","2つの三角形はヒマラヤ山脈と二大宗教、太陽と月は永遠の発展を願う。","1956年国交樹立。ヒマラヤ登山隊の交流や多くの留学生で身近な関係。","松本市（長野）—カトマンズ"],
+            ["kp","asia","北朝鮮","North Korea","조선민주주의인민공화국","朝鮮語","ko-KP","チョソン","平壌","Pyongyang","평양","ピョンヤン","1948年建国","09-09","建国記念日","朝鮮半島北部の国の建国記念日","青は平和と友好、赤は革命、白は純潔、赤い星は国家の理念を象徴。","未国交。拉致問題・核・ミサイル問題の包括的解決が課題。",""],
+            ["om","asia","オマーン","Oman","عمان","アラビア語","ar-SA","ウマーン","マスカット","Muscat","مسقط","マスカット","1650年独立","11-18","建国記念日","アラビア半島南東部の海洋王国の建国記念日","白は平和、赤は防衛、緑は豊かな大地。国章は短剣ハンジャルと交差する剣。","1972年国交樹立。エネルギー供給国であり、穏健外交のパートナー。",""],
+            ["pk","asia","パキスタン","Pakistan","پاکستان","ウルドゥー語・英語","ur-PK","パーキスターン","イスラマバード","Islamabad","اسلام آباد","イスラーマーバード","1947年独立","08-14","独立記念日","インダス文明の地を擁する南アジアの国の独立記念日","緑はイスラム教徒、白は少数派との共存、三日月は進歩、星は光と知識。","1952年国交樹立。ガンダーラ美術展や自動車産業進出で深い結びつき。",""],
+            ["ph","asia","フィリピン","Philippines","Pilipinas","フィリピン語・英語","fil-PH","ピリピナス","マニラ","Manila","Maynila","マニラ","1898年独立宣言","06-12","独立記念日","7千以上の島々からなる東南アジアの国の独立記念日","青は平和と正義、赤は愛国心、白三角は平等、太陽と3つの星は主要地域。","1956年国交樹立。経済・人的交流が非常に盛んで戦略的パートナー。","横浜市—マニラ、大阪市—マニラ（友好協力）"],
+            ["qa","asia","カタール","Qatar","قطر","アラビア語","ar-SA","カタル","ドーハ","Doha","الدوحة","ドーハ","1971年独立","12-18","建国記念日","ペルシャ湾に突き出た半島の国の建国記念日","えび茶色は歴史的戦い、白は平和。9つのギザギザは湾岸首長国との協定。","1972年国交樹立。日本のLNG主要輸入先であり、サッカーでも縁が深い。",""],
+            ["sa","asia","サウジアラビア","Saudi Arabia","السعودية","アラビア語","ar-SA","アッ・サウーディーヤ","リヤド","Riyadh","الرياض","リヤード","1932年建国","09-23","建国記念日","アラビア半島最大の王国の建国記念日","緑はイスラム、白いアラビア文字は信仰告白、下の剣は正義と厳格さ。","1955年国交樹立。日本最大の原油輸入先であり、アニメ人気も非常に高い。",""],
+            ["sg","asia","シンガポール","Singapore","Singapore","英語・マレー語・中国語・タミル語","en-SG","シンガポール","シンガポール","Singapore","Singapore","シンガポール","1965年独立","08-09","独立記念日","東南アジアの金融・貿易ハブである都市国家の独立記念日","赤は平等と友愛、白は純潔、三日月は若い国家、5つの星は民主主義など。","1966年国交樹立。経済・観光・先端技術で極めて緊密なパートナー。",""],
+            ["kr","asia","韓国","South Korea","대한민국","韓国語","ko-KR","テハンミングク","ソウル","Seoul","서울","ソウル","1948年建国","08-15","光復節","東アジアの隣国の重要な記念日","白地は平和、中央の太極は陰陽の調和、四隅の八卦は天地水火を表す。","1965年日韓国交正常化。文化・観光・経済で最も交流が活発な隣国。","東京都—ソウル市、福岡市—釜山市、京都市—晋州市"],
+            ["lk","asia","スリランカ","Sri Lanka","ශ්‍රී ලංකාව","シンハラ語・タミル語","si-LK","スリー・ランカー","スリジャヤワルダナプラコッテ","Sri Jayawardenepura Kotte","ශ්‍රී ජයවර්ධනපුර කෝට්ටේ","スリジャヤワルダナプラコッテ","1948年独立","02-04","独立記念日","インド洋の真珠と呼ばれる島国の独立記念日","剣を持つ黄金の獅子はシンハラ人、緑とオレンジは少数民族との調和。","1952年国交樹立。サンフランシスコ講和会議でのジャヤワルダナ演説で知られる。","宇城市（熊本）—キャンディ"],
+            ["sy","asia","シリア","Syria","سوريا","アラビア語","ar-SA","スーリヤー","ダマスカス","Damascus","دمشق","ディマシュク","1946年独立","04-17","独立記念日","世界最古級の都市を首都に持つ中東の国の独立記念日","赤は革命と勇気、白は明るい未来、黒は過去の苦難、2つの緑の星は団結。","1953年国交樹立。パルミラ遺跡研究など学術交流の長い歴史がある。",""],
+            ["tj","asia","タジキスタン","Tajikistan","Тоҷикистон","タジク語","tg-TJ","トジキストン","ドゥシャンベ","Dushanbe","Душанбе","ドゥシャンベ","1991年独立","09-09","独立記念日","パミール高原を擁する中央アジアの国の独立記念日","赤は独立、白は綿花と雪、緑は農業。中央の王冠と7つの星は主権と繁栄。","1992年国交樹立。道路整備や人材育成など日本の支援が評価されている。",""],
+            ["th","asia","タイ","Thailand","ประเทศไทย","タイ語","th-TH","プラテート・タイ","バンコク","Bangkok","กรุงเทพมหานคร","クルンテープ","1238年（スコータイ朝）","12-05","ナショナルデー","微笑みの国として知られる東南アジアの王国の記念日","赤は国民と団結、白は仏教と純潔、中央の濃い青は国王への敬愛を象徴。","1887年日タイ修好宣言。東南アジアで最も多くの日系企業が進出。","福岡市—バンコク、愛知県—バンコク（友好提携）"],
+            ["tl","asia","東ティモール","Timor-Leste","Timor-Leste","テトゥン語・ポルトガル語","pt-PT","ティモール・レステ","ディリ","Dili","Díli","ディリ","2002年独立","05-20","独立回復記念日","21世紀最初に独立を果たした東南アジアの国の記念日","赤は独立闘争、黄は植民地時代の記憶、黒は克服すべき困難、白星は平和。","2002年国交樹立。独立当初からPKOやインフラ整備で日本が継続支援。",""],
+            ["tr","asia","トルコ","Turkey","Türkiye","トルコ語","tr-TR","テュルキイェ","アンカラ","Ankara","Ankara","アンカラ","1923年建国","10-29","共和国記念日","アジアとヨーロッパを結ぶ国の建国記念日","赤は勇敢さと独立の犠牲、白い三日月と星は伝統と明るい未来の象徴。","1924年国交樹立。エルトゥールル号遭難事件の救助から続く深い親日国。","串本町（和歌山）—メルシン、下関市—イスタンブール"],
+            ["tm","asia","トルクメニスタン","Turkmenistan","Türkmenistan","トルクメン語","tk-TM","テュルクメニスタン","アシガバート","Ashgabat","Aşgabat","アシガバート","1991年独立","09-27","独立記念日","国旗に伝統の絨毯模様が描かれた中央アジアの国の独立記念日","緑は大地とイスラム、5つの絨毯模様は5大部族、オリーブは永世中立。","1992年国交樹立。天然ガス化学プラント建設など日本企業が活躍。",""],
+            ["ae","asia","アラブ首長国連邦","United Arab Emirates","الإمارات العربية المتحدة","アラビア語","ar-SA","アル・イマーラート","アブダビ","Abu Dhabi","أبو ظبي","アブ・ザビ","1971年建国","12-02","建国記念日","7つの首長国からなる中東の連邦国家の建国記念日","汎アラブ色。赤は勇気、緑は希望と繁栄、白は平和、黒は強さを表す。","1971年国交樹立。主要原油供給国であり、宇宙開発やドバイ万博でも連携。",""],
+            ["uz","asia","ウズベキスタン","Uzbekistan","Oʻzbekiston","ウズベク語","uz-UZ","オズベキストン","タシケント","Tashkent","Toshkent","トシュケント","1991年独立","09-01","独立記念日","青の都サマルカンドを擁する中央アジアの国の独立記念日","青は空と水、白は平和、緑は自然、赤い細線は生命力、12の星は12ヶ月。","1992年国交樹立。日本人抑留者が建てたナヴォイ劇場が今も大切にされる。","名古屋市—タシケント（パートナー都市）、奈良市—サマルカンド"],
+            ["vn","asia","ベトナム","Vietnam","Việt Nam","ベトナム語","vi-VN","ヴィエトナム","ハノイ","Hanoi","Hà Nội","ハノイ","1945年独立宣言","09-02","建国記念日","南北に長いインドシナ半島東部の国の建国記念日","赤は革命と団結、中央の金星は知識人・農民・労働者・商人・軍人の5層。","1973年国交樹立。ホイアンの日本橋など17世紀からの交流があり極めて緊密。","福岡市—ハノイ、大阪市—ホーチミン、松阪市—ホイアン"],
+            ["ye","asia","イエメン","Yemen","اليمن","アラビア語","ar-SA","アル・ヤマン","サナア","Sana'a","صنعاء","サナア","1990年統一","05-22","統一記念日","アラビア半島南端の歴史ある国の統一記念日","赤は革命と団結、白は明るい未来、黒は過去の困難を象徴する三色旗。","1970年国交樹立。モカコーヒー発祥の地として日本でも親しまれる。",""],
+
+            // --- ヨーロッパ (43カ国) ---
+            ["al","europe","アルバニア","Albania","Shqipëria","アルバニア語","sq-AL","シュチプリア","ティラナ","Tirana","Tiranë","ティラナ","1912年独立","11-28","独立記念日","双頭の鷲が国旗に描かれたバルカン半島の国の独立記念日","赤は勇気と独立、黒い双頭の鷲は民族英雄スカンデルベグの紋章に由来。","1922年国家承認・1981年国交回復。観光や環境分野での協力が進む。",""],
+            ["ad","europe","アンドラ","Andorra","Andorra","カタルーニャ語","ca-ES","アンドラ","アンドラ・ラ・ベリャ","Andorra la Vella","Andorra la Vella","アンドラ・ラ・ベリャ","1278年成立","09-08","メリチェイの日","ピレネー山脈に抱かれた小公国の祝日","青と赤はフランス、黄と赤はスペインを表し、中央に伝統の国章を配す。","1995年国交樹立。観光・ウィンタースポーツで知られる友好国。",""],
+            ["at","europe","オーストリア","Austria","Österreich","ドイツ語","de-AT","エースターライヒ","ウィーン","Vienna","Wien","ヴィーン","1955年永世中立","10-26","建国記念日","音楽の都を首都に持つ中欧の国の建国記念日","世界最古級の国旗の一つ。十字軍の戦いで白い帯だけが残った伝説に由来。","1869年日墺修好通商航海条約。クラシック音楽やスキー文化で深い縁。","東京都荒川区—ウィーン市ドナウシュタット区、川崎市—ザルツブルク"],
+            ["by","europe","ベラルーシ","Belarus","Беларусь","ベラルーシ語・ロシア語","be-BY","ベラルーシ","ミンスク","Minsk","Мінск","ミンスク","1991年独立","07-03","独立記念日","国旗の左端に伝統の織物模様がある東欧の国の独立記念日","赤は歴史、緑は豊かな森と未来、左端の赤い幾何学模様は伝統のルシニク織。","1992年国交樹立。仙台市との姉妹都市交流や医療協力の歴史がある。","仙台市—ミンスク"],
+            ["be","europe","ベルギー","Belgium","België / Belgique","オランダ語・フランス語・ドイツ語","fr-BE","ベルジック","ブリュッセル","Brussels","Brussel / Bruxelles","ブリュッセル","1830年独立","07-21","建国記念日","EU本部が置かれる西欧の王国の建国記念日","ブラバント公国の紋章（黒地に黄の獅子、赤い爪と舌）の色に由来。","1866年日白修好通商航海条約。皇室と王室の親交が深く、チョコやビールも人気。","姫路市—シャルルロワ、金沢市—ゲント"],
+            ["ba","europe","ボスニア・ヘルツェゴビナ","Bosnia and Herzegovina","Bosna i Hercegovina","ボスニア語・クロアチア語・セルビア語","bs-BA","ボスニア・イ・ヘルツェゴヴィナ","サラエボ","Sarajevo","Sarajevo","サラエヴォ","1992年独立","03-01","独立記念日","ヨーロッパとイスラム文化が交差する国の独立記念日","青と白い星はヨーロッパとの結びつき、黄色の三角形は国土と3主要民族。","1996年国交樹立。紛争後のバス供与や地雷除去支援で高い信頼を得る。",""],
+            ["bg","europe","ブルガリア","Bulgaria","България","ブルガリア語","bg-BG","ブルガリヤ","ソフィア","Sofia","София","ソフィア","1908年独立","03-03","解放記念日","バラとヨーグルトで有名なバルカンの国の記念日","白は平和と自由、緑は豊かな大地と自然、赤は独立のための勇気を表す。","1909年交流開始・1939年公使館開設。琴欧洲親方やヨーグルトで親しまれる。","岡山市—プロヴディフ"],
+            ["hr","europe","クロアチア","Croatia","Hrvatska","クロアチア語","hr-HR","フルヴァツカ","ザグレブ","Zagreb","Zagreb","ザグレブ","1991年独立","05-30","建国記念日","アドリア海の真珠と呼ばれる美しい海岸を持つ国の建国記念日","汎スラブ色（赤・白・青）の中央に紅白市松模様の国章と5地域の王冠。","1993年国交樹立。ドブロブニクなど観光地として日本人に大人気。","京都市—ザグレブ"],
+            ["cz","europe","チェコ","Czechia","Česko","チェコ語","cs-CZ","チェスコ","プラハ","Prague","Praha","プラハ","1993年独立","10-28","独立記念日","百塔の都と呼ばれる美しい首都を持つ中欧の国の記念日","白と赤はボヘミアの伝統色、青い三角形はモラヴィアと団結を表す。","1920年国交樹立（旧チェコスロバキア）。音楽・アニメ・ビール文化で人気。","京都市—プラハ、草津町（群馬）—カルロヴィ・ヴァリ"],
+            ["dk","europe","デンマーク","Denmark","Danmark","デンマーク語","da-DK","ダンマルク","コペンハーゲン","Copenhagen","København","コベンハウン","10世紀建国","06-05","憲法記念日","現存する世界最古の国旗を持つ北欧の王国の記念日","「ダンネブロ」と呼ばれ、1219年に天から舞い降りたという伝説を持つ白十字。","1867年日丁修好通商航海条約。アンデルセン童話や北欧デザインで親しまれる。","船橋市（千葉）—オーデンセ"],
+            ["ee","europe","エストニア","Estonia","Eesti","エストニア語","et-EE","エースティ","タリン","Tallinn","Tallinn","タリン","1918年独立","02-24","独立記念日","電子政府で世界をリードするバルト三国の独立記念日","青は空と湖、黒は肥沃な土と過去の苦難、白は雪と自由への希望を象徴。","1921年国家承認・1991年再樹立。IT分野や大相撲・把瑠都氏で親しみ深い。","佐久市（長野）—サク"],
+            ["fi","europe","フィンランド","Finland","Suomi","フィンランド語・スウェーデン語","fi-FI","スオミ","ヘルシンキ","Helsinki","Helsinki","ヘルシンキ","1917年独立","12-06","独立記念日","森と湖、サウナとサンタクロースで知られる北欧の国の独立記念日","白は冬の大地を覆う雪、青いスカンジナビア十字は無数の湖と空を表す。","1919年国交樹立。ムーミンや北欧デザイン、教育モデルで日本人に人気。","美濃市（岐阜）—ラハティ、伊達市（北海道）—カウハヨキ"],
+            ["fr","europe","フランス","France","France","フランス語","fr-FR","フランス","パリ","Paris","Paris","パリ","1789年革命","07-14","革命記念日","トリコロール国旗で有名な西欧の国の記念日","青は自由、白は平等、赤は博愛を象徴するフランス革命以来の三色旗。","1858年日仏修好通商条約。ジャポニスムから現代の食・芸術まで深い絆。","京都市—パリ（友情盟約）、横浜市—リヨン、神戸市—マルセイユ"],
+            ["de","europe","ドイツ","Germany","Deutschland","ドイツ語","de-DE","ドイチュラント","ベルリン","Berlin","Berlin","ベルリーン","1990年再統一","10-03","ドイツ統一の日","東西統一を果たした中欧の大国の記念日","黒は勤勉、赤は情熱と自由、金は名誉と繁栄を象徴する伝統の三色旗。","1861年日普修好通商条約。医学・音楽・自動車技術など多分野で緊密。","東京都—ベルリン、横浜市—フランクフルト、札幌市—ミュンヘン"],
+            ["gr","europe","ギリシャ","Greece","Ελλάδα","ギリシャ語","el-GR","エラーダ","アテネ","Athens","Αθήνα","アシナ","1821年独立戦争","03-25","独立記念日","民主主義とオリンピック発祥の国の独立記念日","青はエーゲ海と空、白は純潔。9本の縞は「自由か死か」の9音節に由来。","1899年日希修好通商航海条約。海運業やオリンピックを通じた深い交流。","稲沢市（愛知）—オリンピア、福山市—ロドス"],
+            ["hu","europe","ハンガリー","Hungary","Magyarország","ハンガリー語","hu-HU","マジャロルサーグ","ブダペスト","Budapest","Budapest","ブダペスト","1000年建国","08-20","建国記念日","ドナウの真珠と呼ばれる首都を持つ中欧の国の建国記念日","赤は力と勇気、白は忠誠と純潔、緑は希望と肥沃な大地を象徴。","1869年交流開始（オーストリア＝ハンガリー帝国）。音楽教育や温泉文化で共通点。","大阪市—ブダペスト（ビジネスパートナー）"],
+            ["is","europe","アイスランド","Iceland","Ísland","アイスランド語","is-IS","イーストラント","レイキャビク","Reykjavík","Reykjavík","レイキャヴィーク","1944年独立","06-17","独立記念日","氷河と火山、オーロラの島国の独立記念日","青は海と山々、白は氷河と雪、赤い十字は火山の炎を象徴する北欧十字。","1956年国交樹立。地熱発電や水産資源管理で共通点が多い友好国。",""],
+            ["ie","europe","アイルランド","Ireland","Éire","アイルランド語・英語","en-IE","エール","ダブリン","Dublin","Baile Átha Cliath","ダブリン","1922年独立","03-17","聖パトリックの祝日","エメラルドの島と呼ばれる西欧の島国の祝日","緑はカトリックと伝統、オレンジはプロテスタント、白は両者の平和と和解。","1957年国交樹立。小泉八雲（ラフカディオ・ハーン）ゆかりの地として知られる。",""],
+            ["it","europe","イタリア","Italy","Italia","イタリア語","it-IT","イターリア","ローマ","Rome","Roma","ローマ","1861年統一","06-02","共和国記念日","世界遺産数トップクラスの地中海の国の記念日","緑は美しい国土と希望、白はアルプスの雪と信仰、赤は愛国心と情熱。","1866年日伊修好通商条約。食・ファッション・芸術で圧倒的な人気を誇る。","京都市—フィレンツェ、大阪市—ミラノ、東京都—ローマ（友好都市）"],
+            ["lv","europe","ラトビア","Latvia","Latvija","ラトビア語","lv-LV","ラトヴィヤ","リガ","Riga","Rīga","リーガ","1918年独立","11-18","独立記念日","美しい旧市街を首都に持つバルト三国の独立記念日","13世紀の年代記に記された世界最古級のデザイン。えび茶色は勇気、白は真実。","1921年国家承認・1991年再樹立。神戸市とリガ市が長年の姉妹都市。","神戸市—リガ"],
+            ["li","europe","リヒテンシュタイン","Liechtenstein","Liechtenstein","ドイツ語","de-LI","リヒテンシュタイン","ファドゥーツ","Vaduz","Vaduz","ファドゥーツ","1719年建国","08-15","建国記念日","アルプス山脈に抱かれた二重内陸の公国の建国記念日","青は空、赤は炉の火。1936年ベルリン五輪でハイチと重複したのを機に王冠を追加。","1996年国交樹立。精密機械や美しい切手デザインで世界的に知られる。",""],
+            ["lt","europe","リトアニア","Lithuania","Lietuva","リトアニア語","lt-LT","リエトゥヴァ","ビリニュス","Vilnius","Vilnius","ヴィリニュス","1918年独立","02-16","国家再建記念日","杉原千畝ゆかりのバルト三国の記念日","黄は太陽と繁栄、緑は森と希望、赤は祖国愛と勇気を象徴。","1922年国家承認。カウナス領事館の杉原千畝「命のビザ」で深い絆。","平塚市（神奈川）—カウナス、八百津町（岐阜）—カウナス"],
+            ["lu","europe","ルクセンブルク","Luxembourg","Lëtzebuerg","ルクセンブルク語・仏・独","fr-LU","リュクサンブール","ルクセンブルク市","Luxembourg City","Lëtzebuerg","ルクセンブルク","1815年大公国成立","06-23","大公誕生日（建国記念日）","欧州の金融センターである大公国の祝日","赤・白・水色の三色旗。オランダ国旗に似るが明るい水色と横長比率が特徴。","1927年国交樹立。皇室と大公家の交流が深く、宇宙・金融分野でも連携。",""],
+            ["mt","europe","マルタ","Malta","Malta","マルタ語・英語","en-MT","マルタ","バレッタ","Valletta","Valletta","ヴァレッタ","1964年独立","09-21","独立記念日","地中海の中央に浮かぶ騎士団ゆかりの島国の独立記念日","白は純潔、赤は勇気。左上のジョージ・クロスは第二次大戦の勇敢な防衛への勲章。","1965年国交樹立。第一次大戦で日本海軍艦隊が地中海防衛に尽力した歴史。",""],
+            ["md","europe","モルドバ","Moldova","Moldova","ルーマニア語","ro-MD","モルドヴァ","キシナウ","Chișinău","Chișinău","キシナウ","1991年独立","08-27","独立記念日","世界最大級の地下ワインセラーを持つ東欧の国の独立記念日","青・黄・赤の三色旗の中央に、鷲とオーロックスの頭を描いた伝統の国章。","1992年国交樹立。医療機器供与や農業・ワイン分野で協力が進む。",""],
+            ["mc","europe","モナコ","Monaco","Monaco","フランス語","fr-MC","モナコ","モナコ","Monaco","Monaco","モナコ","1297年グリマルディ家統治","11-19","モナコ大公の日","地中海沿岸の世界で2番目に小さな公国の祝日","グリマルディ家の紋章に由来する赤と白の二色旗（インドネシアより縦長）。","2006年国交樹立。F1モナコGPや海洋環境保護での協力関係が深い。",""],
+            ["me","europe","モンテネグロ","Montenegro","Crna Gora","モンテネグロ語","sr-ME","ツルナ・ゴラ","ポドゴリツァ","Podgorica","Podgorica","ポドゴリツァ","2006年独立","07-13","建国記念日","「黒い山」を意味する名を持つアドリア海沿岸の国の建国記念日","金の縁取りと赤地に、王冠と獅子を配した黄金の双頭の鷲の国章。","2006年国交樹立。美しいコトル湾など観光・環境分野で交流が拡大。",""],
+            ["nl","europe","オランダ","Netherlands","Nederland","オランダ語","nl-NL","ネーデルラント","アムステルダム","Amsterdam","Amsterdam","アムステルダム","1581年独立宣言","04-27","国王の日","風車とチューリップで有名な西欧の王国の祝日","赤は勇気、白は信仰、青は忠誠。世界中の三色旗のルーツとなった歴史的国旗。","1600年リーフデ号漂着以来400年以上の交流。鎖国中も長崎・出島で唯一の西洋窓口。","長崎市—ライデン、平戸市—ノールトワイケルハウト"],
+            ["mk","europe","北マケドニア","North Macedonia","Северна Македонија","マケドニア語","mk-MK","セヴェルナ・マケドニヤ","スコピエ","Skopje","Скопје","スコピエ","1991年独立","09-08","独立記念日","力強い太陽が描かれたバルカン半島の国の独立記念日","赤地に8本の光線を放つ黄金の太陽は「自由の新しい太陽」を象徴。","1994年国交樹立。スコピエ大地震後の復興計画を丹下健三氏が設計した深い縁。",""],
+            ["no","europe","ノルウェー","Norway","Norge","ノルウェー語","nb-NO","ノルゲ","オスロ","Oslo","Oslo","オスロ","1814年憲法制定","05-17","憲法記念日","フィヨルドとノーベル平和賞で知られる北欧の王国の記念日","赤・白・青は自由の象徴。デンマーク由来の赤白旗に青い十字を重ねた北欧十字。","1905年国交樹立。サーモン輸入や海運、再生可能エネルギー分野で緊密。",""],
+            ["pl","europe","ポーランド","Poland","Polska","ポーランド語","pl-PL","ポルスカ","ワルシャワ","Warsaw","Warszawa","ワルシャワ","1918年独立回復","11-11","独立記念日","ショパンの故郷である中東欧の大国の独立記念日","白は平和と国章の白い鷲、赤は祖国愛と独立への情熱を表す二色旗。","1919年国交樹立。シベリア孤児を日本が救助した歴史から深い親日感情。","浜松市—ワルシャワ（音楽文化交流）、京都市—クラクフ"],
+            ["pt","europe","ポルトガル","Portugal","Portugal","ポルトガル語","pt-PT","ポルトゥガル","リスボン","Lisbon","Lisboa","リスボア","1143年建国","06-10","ポルトガルの日","大航海時代を切り拓いたイベリア半島の国の記念日","緑は希望、赤は勇気。中央の天球儀は大航海時代の栄光、盾は建国の歴史。","1543年種子島への鉄砲伝来以来の長い交流。天ぷら・カステラなど日本語にも影響。","長崎市—ポルト、徳島市—レイリア、西之表市—ヴィラ・ド・ビスポ"],
+            ["ro","europe","ルーマニア","Romania","România","ルーマニア語","ro-RO","ロムニア","ブカレスト","Bucharest","București","ブクレシュティ","1918年統一","12-01","統一記念日","ドラキュラ伝説のトランシルヴァニアを擁する東欧の国の記念日","青は自由と空、黄は正義と豊かな穀物、赤は博愛と勇気を象徴する三色旗。","1902年国交樹立。地下鉄建設支援やIT分野での連携が進む親日国。","武蔵野市（東京）—ブラショヴ"],
+            ["ru","europe","ロシア","Russia","Россия","ロシア語","ru-RU","ラシーヤ","モスクワ","Moscow","Москва","マスクヴァ","1990年主権宣言","06-12","ロシアの日","世界最大の面積を持つ国の祝日","白は高潔と率直、青は誠実と忠誠、赤は勇気と愛を象徴する汎スラブ色。","1855年日露和親条約。文学・バレエ・音楽など文化面の交流の歴史は長い。","東京都—モスクワ、大阪市—サンクトペテルブルク、函館市—ウラジオストク"],
+            ["sm","europe","サンマリノ","San Marino","San Marino","イタリア語","it-IT","サン・マリーノ","サンマリノ市","San Marino","San Marino","サン・マリーノ","301年建国","09-03","建国記念日","現存する世界最古の共和国の建国記念日","白は平和と山の雪、水色は自由と空。中央の国章にはティターノ山の3つの塔。","1961年領事関係・1996年外交関係。欧州初の公式神社「サンマリノ神社」がある。",""],
+            ["rs","europe","セルビア","Serbia","Србија","セルビア語","sr-RS","スルビヤ","ベオグラード","Belgrade","Београд","ベオグラード","1804年蜂起","02-15","建国記念日","ドナウ川とサヴァ川が合流する首都を持つバルカンの国の建国記念日","汎スラブ色（赤・青・白）に王冠と双頭の鷲を描いた歴史的な国章を配す。","1882年国交樹立。サッカーのストイコビッチ監督や環境協力で親しまれる。","富士見市（埼玉）—シャバツ"],
+            ["sk","europe","スロバキア","Slovakia","Slovensko","スロバキア語","sk-SK","スロヴェンスコ","ブラチスラバ","Bratislava","Bratislava","ブラチスラヴァ","1993年独立","09-01","憲法記念日","タトラ山脈と美しい古城が点在する中欧の国の記念日","白・青・赤の三色旗に、3つの山と複十字（ロレーヌ十字）を描いた国章。","1993年国交樹立。自動車産業や経済分野で日本企業との関わりが深い。",""],
+            ["si","europe","スロベニア","Slovenia","Slovenija","スロベニア語","sl-SI","スロヴェニヤ","リュブリャナ","Ljubljana","Ljubljana","リュブリャナ","1991年独立","06-25","建国記念日","ブレッド湖などアルプスの自然が美しい国の建国記念日","白・青・赤の三色旗に、最高峰トリグラウ山と3つの星、海と川を描いた紋章。","1992年国交樹立。安川電機など日本企業の欧州拠点があり環境先進国としても注目。",""],
+            ["es","europe","スペイン","Spain","España","スペイン語","es-ES","エスパーニャ","マドリード","Madrid","Madrid","マドリー","1492年統一","10-12","イスパニアの日","情熱のフラメンコとガウディ建築の国の祝日","赤は情熱と勇気、黄は豊かな国土。国章にはジブラルタル海峡のヘラクレスの柱。","1868年日西修好通商航海条約。支倉常長遣欧使節団以来の交流があり食文化も人気。","神戸市—バルセロナ、京都市—サン・セバスティアン（交流）"],
+            ["se","europe","スウェーデン","Sweden","Sverige","スウェーデン語","sv-SE","スヴェーリイェ","ストックホルム","Stockholm","Stockholm","ストックホルム","1523年建国","06-06","ナショナルデー","ノーベル賞授賞式が開かれる北欧の王国の祝日","青は正義と真実、黄金のスカンジナビア十字は寛大さと繁栄を象徴。","1868年日瑞修好通商航海条約。福祉・デザイン・環境技術で日本のお手本に。","当別町（北海道）—レクサンド"],
+            ["ch","europe","スイス","Switzerland","Schweiz / Suisse","ドイツ語・フランス語・イタリア語","de-CH","シュヴァイツ","ベルン","Bern","Bern","ベルン","1291年建国","08-01","建国記念日","正方形の国旗を持つアルプスの永世中立国の建国記念日","赤地に白の十字。バチカンと並び世界2カ国だけの正方形国旗で、赤十字の由来。","1864年日瑞修好通商条約。精密時計・観光・製薬分野で長年の信頼関係。","妙高市（新潟）—ツェルマット"],
+            ["ua","europe","ウクライナ","Ukraine","Україна","ウクライナ語","uk-UA","ウクライーナ","キーウ","Kyiv","Київ","キーウ","1991年独立","08-24","独立記念日","青空と黄金の麦畑を表す国旗で知られる東欧の国の独立記念日","上部の青は澄み渡る空と平和、下部の黄色は豊かな黄金色の小麦畑を象徴。","1992年国交樹立。京都市とキーウ市は1971年からの長い姉妹都市。","京都市—キーウ、横浜市—オデーサ"],
+            ["gb","europe","イギリス","United Kingdom","United Kingdom","英語","en-GB","ユナイテッド・キングダム","ロンドン","London","London","ロンドン","1707年連合王国成立","06-14","国王公式誕生日","ユニオンジャックで知られる欧州の島国の祝日","イングランド（赤十字）、スコットランド（白斜十字）、アイルランド（赤斜十字）の融合。","1858年日英修好通商条約。日英同盟以来の深い歴史を持ち、文化・経済で最重要パートナー。","横須賀市—メドウェイ"],
+
+            // --- アフリカ (54カ国) ---
+            ["dz","africa","アルジェリア","Algeria","الجزائر","アラビア語・タマジクト語","ar-DZ","アル・ジャザーイル","アルジェ","Algiers","الجزائر","アル・ジャザーイル","1962年独立","07-05","独立記念日","アフリカ最大の面積を誇る北アフリカの国の独立記念日","緑はイスラムと自然、白は平和、赤い三日月と星は独立への犠牲と自由。","1962年国交樹立。インフラ整備やエネルギー分野での協力関係。",""],
+            ["ao","africa","アンゴラ","Angola","Angola","ポルトガル語","pt-PT","アンゴラ","ルアンダ","Luanda","Luanda","ルアンダ","1975年独立","11-11","独立記念日","国旗に歯車と山刀が描かれた南部アフリカの国の独立記念日","赤は独立の犠牲、黒はアフリカ大陸。歯車は工業、山刀は農業、星は進歩。","1976年国交樹立。地雷除去や港湾整備など復興・経済協力を推進。",""],
+            ["bj","africa","ベナン","Benin","Bénin","フランス語","fr-FR","ベナン","ポルトノボ","Porto-Novo","Porto-Novo","ポルト＝ノヴォ","1960年独立","08-01","独立記念日","西アフリカのギニア湾に面する国の独立記念日","汎アフリカ色。緑は希望、黄は豊かな資源、赤は祖先の勇気を象徴。","1960年国交樹立。ゾマホン氏の活躍などを通じ学校建設など草の根交流が盛ん。",""],
+            ["bw","africa","ボツワナ","Botswana","Botswana","英語・ツワナ語","en-GB","ボツワナ","ハボローネ","Gaborone","Gaborone","ハボローネ","1966年独立","09-30","独立記念日","カラハリ砂漠とオカバンゴ湿原を擁する国の独立記念日","水色は恵みの雨と水、中央の黒と白の帯は人種間の調和（シマウマ模様）を表す。","1966年国交樹立。地デジ日本方式の採用や鉱物資源分野で良好な関係。",""],
+            ["bf","africa","ブルキナファソ","Burkina Faso","Burkina Faso","フランス語","fr-FR","ブルキナ・ファソ","ワガドゥグー","Ouagadougou","Ouagadougou","ワガドゥグー","1960年独立","08-05","独立記念日","「高潔な人々の国」を意味する西アフリカの国の独立記念日","赤は革命、緑は豊かな農業、中央の金星は国家の導きの光を象徴。","1962年国交樹立。農業支援や教育分野でJICAの協力が続く。",""],
+            ["bi","africa","ブルンジ","Burundi","Burundi","ルンディ語・フランス語","fr-FR","ブルンジ","ギテガ","Gitega","Gitega","ギテガ","1962年独立","07-01","独立記念日","タンガニーカ湖のほとりに位置する東アフリカの国の独立記念日","赤は独立闘争、緑は希望、白は平和。3つの星は「統一・労働・進歩」の標語。","1962年国交樹立。平和構築や農業・インフラ分野での支援を実施。",""],
+            ["cv","africa","カーボベルデ","Cabo Verde","Cabo Verde","ポルトガル語","pt-PT","カーボ・ヴェルデ","プライア","Praia","Praia","プライア","1975年独立","07-05","独立記念日","大西洋に浮かぶ10の島々からなる国の独立記念日","青は海と空、白と赤の帯は平和への道、10個の金星は主要な10の島々。","1975年国交樹立。水産分野や再生可能エネルギー分野で協力。",""],
+            ["cm","africa","カメルーン","Cameroon","Cameroun / Cameroon","フランス語・英語","fr-FR","カメルーン","ヤウンデ","Yaoundé","Yaoundé","ヤウンデ","1960年独立","05-20","統一記念日","「アフリカの縮図」と呼ばれる多様な自然を持つ国の記念日","緑は南部の熱帯雨林、赤は統一、黄は北部のサバンナと太陽、星は国家の団結。","1960年国交樹立。2002年日韓W杯で大分県中津江村がキャンプ地となり大きな話題に。",""],
+            ["cf","africa","中央アフリカ","Central African Republic","République centrafricaine","サンゴ語・フランス語","fr-FR","サントラフリーク","バンギ","Bangui","Bangui","バンギ","1960年独立","12-01","共和国記念日","アフリカ大陸のほぼ中央に位置する内陸国の記念日","フランスの三色と汎アフリカ色を融合。中央の赤い縦帯は全人類の平等を象徴。","1960年国交樹立。道路整備や人道支援を通じた関係を持つ。",""],
+            ["td","africa","チャド","Chad","Tchad / تشاد","フランス語・アラビア語","fr-FR","チャド","ンジャメナ","N'Djamena","N'Djamena","ンジャメナ","1960年独立","08-11","独立記念日","サハラ砂漠とチャド湖を擁する内陸国の独立記念日","青は空と希望と水、黄は太陽と砂漠、赤は進歩と団結を象徴する三色旗。","1960年国交樹立。水供給や保健分野での国際協力を行う。",""],
+            ["km","africa","コモロ","Comoros","Comores / جزر القمر","コモロ語・アラビア語・フランス語","fr-FR","コモロ","モロニ","Moroni","Moroni","モロニ","1975年独立","07-06","独立記念日","インド洋に浮かぶ香りの島々の独立記念日","緑の三角と三日月はイスラム、4色の横縞と4つの星は4つの島々を表す。","1977年国交樹立。シーラカンスの生息地として学術的な関心も高い。",""],
+            ["cg","africa","コンゴ共和国","Republic of the Congo","République du Congo","フランス語","fr-FR","コンゴ","ブラザビル","Brazzaville","Brazzaville","ブラザヴィル","1960年独立","08-15","独立記念日","コンゴ川北岸に位置する中部アフリカの国の独立記念日","汎アフリカ色の斜め三色旗。緑は森、黄は資源と友情、赤は独立の闘い。","1960年国交樹立。森林保全や保健医療分野で協力関係。",""],
+            ["cd","africa","コンゴ民主共和国","DR Congo","République démocratique du Congo","フランス語","fr-FR","コンゴ","キンシャサ","Kinshasa","Kinshasa","キンシャサ","1960年独立","06-30","独立記念日","広大な熱帯雨林とレアメタル資源を持つ大国の独立記念日","空色は平和、赤い斜線は独立の犠牲、黄色は豊かな資源、左上の星は明るい未来。","1960年国交樹立。マタディ橋建設など日本のインフラ協力が有名。",""],
+            ["ci","africa","コートジボワール","Côte d'Ivoire","Côte d'Ivoire","フランス語","fr-FR","コートジボワール","ヤムスクロ","Yamoussoukro","Yamoussoukro","ヤムスクロ","1960年独立","08-07","独立記念日","世界最大のカカオ生産国である西アフリカの国の独立記念日","オレンジはサバンナと発展、白は平和、緑は南部の森林と希望を象徴。","1960年国交樹立。西アフリカの経済拠点として日本企業も進出。",""],
+            ["dj","africa","ジブチ","Djibouti","Djibouti / جيبوتي","フランス語・アラビア語","fr-FR","ジブチ","ジブチ市","Djibouti","Djibouti","ジブチ","1977年独立","06-27","独立記念日","紅海とアデン湾を結ぶ要衝に位置する国の独立記念日","水色は海と空、緑は大地、白三角は平和、赤い星は団結を象徴。","1978年国交樹立。自衛隊初の海外活動拠点が置かれ、海賊対処で緊密に連携。",""],
+            ["eg","africa","エジプト","Egypt","مصر","アラビア語","ar-EG","ミスル","カイロ","Cairo","القاهرة","アル・カーヒラ","1922年独立","07-23","革命記念日","ピラミッドとナイル川文明を誇る国の記念日","赤は革命と勇気、白は明るい未来、黒は過去の苦難。中央はサラディンの鷲。","1922年国家承認。大エジプト博物館建設やオペラハウスなど日本の支援が象徴的。","東京都—カイロ"],
+            ["gq","africa","赤道ギニア","Equatorial Guinea","Guinea Ecuatorial","スペイン語・フランス語","es-ES","ギネア・エクアトリアル","マラボ","Malabo","Malabo","マラボ","1968年独立","10-12","独立記念日","アフリカ唯一のスペイン語公用国の独立記念日","緑は自然、白は平和、赤は独立、青三角は海。国章の木綿の木と6つの星は領土。","1980年国交樹立。エネルギー・水産分野での関係を持つ。",""],
+            ["er","africa","エリトリア","Eritrea","ኤርትራ","ティグリニャ語・アラビア語","ar-SA","エリトラ","アスマラ","Asmara","አስመራ","アスマラ","1993年独立","05-24","独立記念日","紅海沿岸の「アフリカの角」に位置する国の独立記念日","緑は農業、青は紅海、赤い三角形は独立闘争、金のオリーブは平和の象徴。","1993年国交樹立。農業・水資源分野での協力が行われてきた。",""],
+            ["sz","africa","エスワティニ","Eswatini","eSwatini","スワジ語・英語","en-GB","エスワティニ","ムババーネ","Mbabane","Mbabane","ムババーネ","1968年独立","09-06","独立記念日","国旗の中央に伝統の盾と槍が描かれた王国の独立記念日","青は平和、黄は資源、赤は過去の戦い。中央の白黒の盾は人種間の平和共存。","1971年国交樹立。教育や保健分野での協力関係を持つ。",""],
+            ["et","africa","エチオピア","Ethiopia","ኢትዮጵያ","アムハラ語","am-ET","イティオピヤ","アディスアベバ","Addis Ababa","አዲስ አበба","アディスアベバ","紀元前建国","05-28","民族戦線記念日","アフリカで独立を守り抜いたコーヒー発祥の国の記念日","緑・黄・赤の汎アフリカ色の元祖。中央の青い円と五芒星は多様な民族の平等。","1930年日エ修好通商条約。アベベ選手の東京五輪優勝やコーヒー文化で親しまれる。",""],
+            ["ga","africa","ガボン","Gabon","Gabon","フランス語","fr-FR","ガボン","リーブルビル","Libreville","Libreville","リーブルヴィル","1960年独立","08-17","独立記念日","赤道直下の豊かな熱帯雨林に覆われた国の独立記念日","緑は広大な森林、黄は太陽と赤道、青は大西洋を象徴する三色旗。","1960年国交樹立。熱帯雨林保全や資源分野での協力が進む。",""],
+            ["gm","africa","ガンビア","The Gambia","The Gambia","英語","en-GB","ザ・ガンビア","バンジュール","Banjul","Banjul","バンジュール","1965年独立","02-18","独立記念日","アフリカ大陸最小の面積を持つ西アフリカの国の独立記念日","赤は太陽とサバンナ、青い帯はガンビア川、緑は森と農業、白線は平和と統一。","1965年国交樹立。水産や教育分野での協力が行われている。",""],
+            ["gh","africa","ガーナ","Ghana","Ghana","英語","en-GB","ガーナ","アクラ","Accra","Accra","アクラ","1957年独立","03-06","独立記念日","サハラ以南で最初に独立を果たしたカカオの国の独立記念日","赤は独立の犠牲、黄は豊かな鉱物資源、緑は森、中央の黒い星はアフリカの自由。","1957年国交樹立。野口英世博士が黄熱病研究に命を捧げた地として深い絆。",""],
+            ["gn","africa","ギニア","Guinea","Guinée","フランス語","fr-FR","ギネ","コナクリ","Conakry","Conakry","コナクリ","1958年独立","10-02","独立記念日","西アフリカの大河の水源地を擁する国の独立記念日","赤は労働と犠牲、黄は太陽と豊かな鉱物、緑は豊かな自然を表す汎アフリカ色。","1958年国交樹立。水産やインフラ整備での協力が続く。",""],
+            ["gw","africa","ギニアビサウ","Guinea-Bissau","Guiné-Bissau","ポルトガル語","pt-PT","ギネ・ビサウ","ビサウ","Bissau","Bissau","ビサウ","1973年独立宣言","09-24","独立記念日","西アフリカ大西洋岸の国の独立記念日","赤は独立の犠牲、黄は労働の果実と太陽、緑は森、黒い星はアフリカの団結。","1974年国交樹立。水産・保健分野での国際協力を行う。",""],
+            ["ke","africa","ケニア","Kenya","Kenya","スワヒリ語・英語","sw-KE","ケニア","ナイロビ","Nairobi","Nairobi","ナイロビ","1963年独立","12-12","独立記念日","サファリと長距離ランナーで有名な東アフリカの国の独立記念日","黒は国民、赤は独立の犠牲、緑は大地、白線は平和。中央にマサイの盾と槍。","1963年国交樹立。TICAD（アフリカ開発会議）初のアフリカ開催地で東アフリカの拠点。",""],
+            ["ls","africa","レソト","Lesotho","Lesotho","ソト語・英語","en-GB","レソト","マセル","Maseru","Maseru","マセル","1966年独立","10-04","独立記念日","「天空の王国」と呼ばれる南部アフリカの国の独立記念日","青は空と雨、白は平和、緑は繁栄。中央の黒い模様は伝統の帽子モコロトロ。","1971年国交樹立。教育や食糧支援を通じた友好関係。",""],
+            ["lr","africa","リベリア","Liberia","Liberia","英語","en-US","リベリア","モンロビア","Monrovia","Monrovia","モンロビア","1847年独立","07-26","独立記念日","アフリカ最古の共和国である西アフリカの国の独立記念日","アメリカ国旗を模し、11本の縞は独立宣言の署名者、1つの白星は自由を象徴。","1961年国交樹立。世界有数の便宜置籍船国として日本の海運業とも関わりが深い。",""],
+            ["ly","africa","リビア","Libya","ليبيا","アラビア語","ar-LY","リービヤー","トリポリ","Tripoli","طرابلس","タラーブルス","1951年独立","12-24","独立記念日","地中海とサハラ砂漠に広がる北アフリカの国の独立記念日","赤は犠牲、黒は独立への誇り、緑は繁栄。白い三日月と星はイスラムの象徴。","1957年国交樹立。エネルギー分野や復興支援での関わりを持つ。",""],
+            ["mg","africa","マダガスカル","Madagascar","Madagasikara","マダガスカル語・フランス語","fr-FR","マダガスカル","アンタナナリボ","Antananarivo","Antananarivo","アンタナナリヴォ","1960年独立","06-26","独立記念日","バオバブとキツネザルなど固有種の宝庫である島国の独立記念日","白は純潔、赤は主権、緑は希望。東南アジア由来の伝統色を受け継ぐ。","1960年国交樹立。バニラや鉱物資源、トアマシナ港整備で緊密に連携。",""],
+            ["mw","africa","マラウイ","Malawi","Malawi","チェワ語・英語","en-GB","マラウイ","リロングウェ","Lilongwe","Lilongwe","リロングウェ","1964年独立","07-06","独立記念日","「アフリカの温かい心」と呼ばれる湖の国の独立記念日","黒は国民、赤は犠牲、緑は自然。昇る赤い太陽はアフリカの自由の夜明けを象徴。","1964年国交樹立。青年海外協力隊の派遣数がアフリカ有数の親日国。",""],
+            ["ml","africa","マリ","Mali","Mali","フランス語","fr-FR","マリ","バマコ","Bamako","Bamako","バマコ","1960年独立","09-22","独立記念日","世界遺産トンブクトゥを擁する西アフリカの国の独立記念日","緑は豊かな自然と希望、黄は純潔と鉱物資源、赤は独立の勇気を象徴。","1960年国交樹立。教育や給水整備での支援を行ってきた。",""],
+            ["mr","africa","モーリタニア","Mauritania","موريتانيا","アラビア語","ar-SA","ムーリーターニヤー","ヌアクショット","Nouakchott","نواكشوط","ヌアクショット","1960年独立","11-28","独立記念日","サハラ砂漠と豊かな大西洋漁場を持つ国の独立記念日","緑はイスラムと希望、金の三日月と星は砂漠の恵み、上下の赤帯は独立の犠牲。","1960年国交樹立。日本のたこ焼きに欠かせないタコの主要輸入先！",""],
+            ["mu","africa","モーリシャス","Mauritius","Mauritius","英語・フランス語","en-GB","モーリシャス","ポートルイス","Port Louis","Port Louis","ポート・ルイス","1968年独立","03-12","独立記念日","インド洋の楽園と呼ばれる4色旗の島国の独立記念日","赤は独立闘争、青はインド洋、黄は独立の光、緑は豊かな農業を表す4色横縞。","1968年国交樹立。観光・水産や海洋環境保全で協力関係。",""],
+            ["ma","africa","モロッコ","Morocco","المغرب","アラビア語・ベルベル語","ar-MA","アル・マグリブ","ラバト","Rabat","الرباط","アッ・リバート","1956年独立","07-30","即位記念日","サハラ砂漠と青い街シャウエンで人気の北アフリカの王国の記念日","赤は王家の勇敢さと強さ、中央の緑の五芒星（ソロモンの印）は知恵と平和。","1956年国交樹立。水産資源や観光、自動車産業で緊密な親日国。",""],
+            ["mz","africa","モザンビーク","Mozambique","Moçambique","ポルトガル語","pt-PT","モサンビーク","マプト","Maputo","Maputo","マプト","1975年独立","06-25","独立記念日","国旗に開かれた本と鍬が描かれた南部アフリカの国の独立記念日","緑は大地、黒はアフリカ、黄は資源、赤三角は独立。本は教育、鍬は農業を象徴。","1977年国交樹立。ナカラ回廊整備やLNG開発など経済連携が進む。",""],
+            ["na","africa","ナミビア","Namibia","Namibia","英語","en-GB","ナミビア","ウィントフック","Windhoek","Windhoek","ウィントフック","1990年独立","03-21","独立記念日","世界最古のナミブ砂漠を擁する国の独立記念日","青は空と大西洋、赤は国民の勇気、緑は自然、金の太陽は生命とエネルギー。","1990年国交樹立。鉱物資源や観光、宇宙・インフラ分野で良好な関係。",""],
+            ["ne","africa","ニジェール","Niger","Niger","フランス語","fr-FR","ニジェール","ニアメ","Niamey","Niamey","ニアメ","1960年独立","08-03","独立記念日","サハラ砂漠南縁に位置する西アフリカの内陸国の独立記念日","オレンジはサハラ砂漠、白は純潔とニジェール川、緑は肥沃な大地、円は太陽。","1960年国交樹立。教育（みんなの学校プロジェクト）での日本の支援が国際的に高評価。",""],
+            ["ng","africa","ナイジェリア","Nigeria","Nigeria","英語","en-GB","ナイジェリア","アブジャ","Abuja","Abuja","アブジャ","1960年独立","10-01","独立記念日","アフリカ最大の人口と経済規模を持つ大国の独立記念日","左右の緑は豊かな農業と森林、中央の白は平和と団結を象徴するシンプルな三分割。","1960年国交樹立。映画産業（ノリウッド）やスタートアップ分野で注目される大国。",""],
+            ["rw","africa","ルワンダ","Rwanda","Rwanda","ルワンダ語・英語・フランス語","en-GB","ルワンダ","キガリ","Kigali","Kigali","キガリ","1962年独立","07-01","独立記念日","「千の丘の国」と呼ばれIT立国として急成長する国の独立記念日","青は幸福と平和、黄は経済発展、緑は繁栄、右上の太陽は希望と新たな夜明け。","1962年国交樹立。ICT分野や神戸市とのスタートアップ連携が活発。","神戸市—キガリ（ICT連携協定）"],
+            ["st","africa","サントメ・プリンシペ","São Tomé and Príncipe","São Tomé e Príncipe","ポルトガル語","pt-PT","サントメ・エ・プリンシペ","サントメ","São Tomé","São Tomé","サントメ","1975年独立","07-12","独立記念日","赤道直下のギニア湾に浮かぶ2つの島からなる国の独立記念日","緑は豊かな自然、黄はカカオと太陽、赤三角は独立、2つの黒星は2つの主要島。","1975年国交樹立。水産や食糧支援で友好関係を維持。",""],
+            ["sn","africa","セネガル","Senegal","Sénégal","フランス語","fr-FR","セネガル","ダカール","Dakar","Dakar","ダカール","1960年独立","04-04","独立記念日","アフリカ大陸最西端に位置する西アフリカの国の独立記念日","緑は希望とイスラム、黄は富と芸術、赤は独立の犠牲、中央の緑星は団結。","1960年国交樹立。西アフリカ最大の日本の援助拠点で、サッカー交流も盛ん。",""],
+            ["sc","africa","セーシェル","Seychelles","Seychelles","セーシェル・クレオール語・英・仏","en-GB","セーシェル","ビクトリア","Victoria","Victoria","ヴィクトリア","1976年独立","06-29","独立記念日","放射状の5色が鮮やかなインド洋の島国の独立記念日","青は空と海、黄は太陽、赤は情熱と団結、白は社会正義、緑は大地の躍動感。","1976年国交樹立。海洋保全や水産分野で協力関係。",""],
+            ["sl","africa","シエラレオネ","Sierra Leone","Sierra Leone","英語","en-GB","シエラレオネ","フリータウン","Freetown","Freetown","フリータウン","1961年独立","04-27","独立記念日","「ライオンの山」を意味する西アフリカの国の独立記念日","緑は農業と山々、白は団結と正義、青は天然の良港と平和を象徴。","1961年国交樹立。電力や保健分野での復興支援を実施。",""],
+            ["so","africa","ソマリア","Somalia","Soomaaliya","ソマリ語・アラビア語","ar-SA","ソマーリヤ","モガディシュ","Mogadishu","Muqdisho","モガディシュ","1960年独立","07-01","独立記念日","アフリカ最長の海岸線を持つ「アフリカの角」の国の独立記念日","国連旗に由来する水色は平和、中央の白い五芒星はソマリ人が暮らす5地域を象徴。","1960年国交樹立。平和構築や人道支援を通じた協力を行う。",""],
+            ["za","africa","南アフリカ","South Africa","South Africa","英語・ズールー語ほか11言語","en-ZA","サウス・アフリカ","プレトリア（行政）／ケープタウン（立法）／ブルームフォンテーン（司法）","Pretoria","Pretoria","プレトリア","1910年連邦成立","04-27","自由の日","「レインボーネーション」と呼ばれるアフリカ最南端の国の祝日","Y字型の緑は多様な民族が合流し未来へ進む姿、6色は国の歴史と自然を調和。","1918年領事館開設・1992年国交再開。ラグビーや鉱物資源、自動車産業で緊密。",""],
+            ["ss","africa","南スーダン","South Sudan","South Sudan","英語","en-GB","サウス・スーダン","ジュバ","Juba","Juba","ジュバ","2011年独立","07-09","独立記念日","世界で最も新しい国連加盟国の独立記念日","黒は国民、赤は自由の犠牲、緑は大地、白線は平和、青三角はナイル川、金星は団結。","2011年国交樹立。独立以来、国連PKOや橋梁建設・前橋市での五輪合宿支援を実施。",""],
+            ["sd","africa","スーダン","Sudan","السودان","アラビア語・英語","ar-SA","アッ・スーダーン","ハルツーム","Khartoum","الخرطوم","ハルトゥーム","1956年独立","01-01","独立記念日","青ナイルと白ナイルが合流する北東アフリカの国の独立記念日","汎アラブ色。赤は革命、白は平和と光、黒は国名由来の誇り、緑三角は繁栄。","1956年国交樹立。農業や保健分野での長年の協力の歴史を持つ。",""],
+            ["tz","africa","タンザニア","Tanzania","Tanzania","スワヒリ語・英語","sw-TZ","タンザニア","ドドマ","Dodoma","Dodoma","ドドマ","1961年独立","04-26","統一記念日","キリマンジャロとセレンゲティを擁する東アフリカの国の記念日","緑は大地、青はインド洋、黒は国民、黄は鉱物資源。タンガニーカとザンジバルの融合。","1961年国交樹立。ダルエスサラームの道路・橋梁整備など日本の援助が深く根付く。",""],
+            ["tg","africa","トーゴ","Togo","Togo","フランス語","fr-FR","トーゴ","ロメ","Lomé","Lomé","ロメ","1960年独立","04-27","独立記念日","西アフリカの細長い国土を持つ国の独立記念日","緑は農業と希望、黄は資源と信仰、赤は忠誠、5本の縞は5地域、白星は純潔。","1960年国交樹立。ロメ港周辺のインフラや農業分野で協力。",""],
+            ["tn","africa","チュニジア","Tunisia","تونس","アラビア語","ar-TN","トゥーニス","チュニス","Tunis","تونس","トゥーニス","1956年独立","03-20","独立記念日","古代カルタゴ遺跡を擁する地中海沿岸の国の独立記念日","赤は独立の犠牲、白円は平和、赤い三日月と星はイスラムと伝統の象徴。","1956年国交樹立。第8回TICAD開催国であり、オリーブオイルや観光でも人気。",""],
+            ["ug","africa","ウガンダ","Uganda","Uganda","英語・スワヒリ語","en-GB","ウガンダ","カンパラ","Kampala","Kampala","カンパラ","1962年独立","10-09","独立記念日","「アフリカの真珠」と呼ばれ国旗に美しい鳥が描かれた国の独立記念日","黒は国民、黄は太陽、赤は友愛。中央のホオジロカンムリヅルは前進と優雅さの象徴。","1962年国交樹立。ナイル川新橋建設やネリカ米普及など日本の協力が顕著。",""],
+            ["zm","africa","ザンビア","Zambia","Zambia","英語","en-GB","ザンビア","ルサカ","Lusaka","Lusaka","ルサカ","1964年独立","10-24","独立記念日","ビクトリアの滝と豊かな銅資源を持つ国の独立記念日","緑は自然、赤は自由の闘争、黒は国民、オレンジは銅資源、頭上の鷲は困難を超える力。","1964年国交樹立。医療協力やインフラ整備で長年の信頼関係。",""],
+            ["zw","africa","ジンバブエ","Zimbabwe","Zimbabwe","英語・ショナ語","en-GB","ジンバブエ","ハラレ","Harare","Harare","ハラレ","1980年独立","04-18","独立記念日","世界遺産グレート・ジンバブエ遺跡を擁する国の独立記念日","緑は農業、黄は鉱物、赤は独立、黒は国民。白三角に石彫りのジンバブエ鳥と赤星。","1980年国交樹立。道路整備や農業支援を通じた協力関係。",""],
+
+            // --- 南北アメリカ (35カ国) ---
+            ["ag","americas","アンティグア・バーブーダ","Antigua and Barbuda","Antigua and Barbuda","英語","en-GB","アンティグア・アンド・バーブーダ","セントジョンズ","St. John's","St. John's","セントジョンズ","1981年独立","11-01","独立記念日","365のビーチがあるといわれるカリブ海の島国の独立記念日","黒は先祖、青は希望と海、白は砂浜、赤は活力、昇る黄金の太陽は新しい時代。","1982年国交樹立。水産施設整備や防災分野で協力。",""],
+            ["ar","americas","アルゼンチン","Argentina","Argentina","スペイン語","es-AR","アルヘンティーナ","ブエノスアイレス","Buenos Aires","Buenos Aires","ブエノスアイレス","1816年独立","07-09","独立記念日","タンゴとサッカー、パタゴニアの自然で有名な南米の大国の独立記念日","空色と白は独立時の空と雲、中央の「五月の太陽」は独立の象徴。","1898年日亜修好通商航海条約。日系人社会が築いた厚い信頼と世界最大級の日本庭園。","東京都—ブエノスアイレス（友好提携）、神戸市—マル・デル・プラタ"],
+            ["bs","americas","バハマ","The Bahamas","The Bahamas","英語","en-GB","ザ・バハマズ","ナッソー","Nassau","Nassau","ナッソー","1973年独立","07-10","独立記念日","透き通る海と700の島々からなるカリブ海の国の独立記念日","アクアマリンは美しい海、黄は太陽と砂浜、黒い三角形は国民の団結と力。","1975年国交樹立。観光・海運分野で良好な関係。",""],
+            ["bb","americas","バルバドス","Barbados","Barbados","英語","en-GB","バルバドス","ブリッジタウン","Bridgetown","Bridgetown","ブリッジタウン","1966年独立","11-30","独立記念日","国旗の中央に海の神の三叉槍が描かれたカリブ海の島国の独立記念日","青は海と空、黄は砂浜、折れた柄の三叉槍は植民地時代からの独立と民主主義を象徴。","1967年国交樹立。気候変動対策や防災分野で連携。",""],
+            ["bz","americas","ベリーズ","Belize","Belize","英語","en-GB","ベリーズ","ベルモパン","Belmopan","Belmopan","ベルモパン","1981年独立","09-21","独立記念日","ブルーホールとマヤ遺跡で知られる中米の国の独立記念日","青と赤の帯の中央に、伐採道具を持つ2人の人物とマホガニーの木を描いた国章。","1982年国交樹立。サンゴ礁保全や防災分野で協力。",""],
+            ["bo","americas","ボリビア","Bolivia","Bolivia","スペイン語・ケチュア語ほか","es-BO","ボリビア","スクレ（憲法上）／ラパス（行政）","Sucre / La Paz","Sucre / La Paz","スクレ / ラ・パス","1825年独立","08-06","独立記念日","ウユニ塩湖とアンデス山脈を擁する南米の内陸国の独立記念日","赤は勇気、黄は豊かな鉱物資源、緑は肥沃な大地を象徴する三色旗。","1914年日ボ通商条約。沖縄県出身者を中心とする日系移住地（オキナワ移住地）との深い絆。","沖縄県—サンタクルス県（友好交流）"],
+            ["br","americas","ブラジル","Brazil","Brasil","ポルトガル語","pt-BR","ブラジル","ブラジリア","Brasília","Brasília","ブラジリア","1822年独立","09-07","独立記念日","アマゾンとサンバ、サッカーで有名な南米最大の国の独立記念日","緑は森林、黄色の菱形は鉱物資源、青い天球儀は独立時の夜空と「秩序と進歩」の標語。","1895年日伯修好通商航海条約。世界最大約200万人の日系人が暮らす特別な友好国。","神戸市—リオデジャネイロ、大阪市—サンパウロ、名古屋市—リオデジャネイロ"],
+            ["ca","americas","カナダ","Canada","Canada","英語・フランス語","en-CA","カナダ","オタワ","Ottawa","Ottawa","オタワ","1867年建国","07-01","カナダデー","真っ赤なカエデの葉が描かれた北米の大国の建国記念日","左右の赤は大西洋と太平洋、白は雪と平和、中央の11頂点のメープルリーフは国の象徴。","1928年公使館開設。留学先・観光先として人気が高く、G7の重要なパートナー。","横浜市—バンクーバー、札幌市—エドモントン"],
+            ["cl","americas","チリ","Chile","Chile","スペイン語","es-CL","チレ","サンティアゴ","Santiago","Santiago","サンティアゴ","1810年独立運動開始","09-18","独立記念日","南北4300kmの細長い国土とイースター島を持つ南米の国の記念日","青は空と太平洋、白はアンデスの雪、赤は独立の勇気、白い星は進歩と名誉の道標。","1897年日智修好通商航海条約。地震・津波防災や天文観測（アルマ望遠鏡）、ワインで緊密。",""],
+            ["co","americas","コロンビア","Colombia","Colombia","スペイン語","es-CO","コロンビア","ボゴタ","Bogotá","Bogotá","ボゴタ","1810年独立宣言","07-20","独立記念日","香り高いコーヒーとエメラルドで有名な南米の国の独立記念日","幅広の黄は豊かな資源と太陽、青は太平洋とカリブ海、赤は独立の犠牲を表す。","1908年日コ修好通商航海条約。コーヒーの主要輸入先であり文化交流も活発。",""],
+            ["cr","americas","コスタリカ","Costa Rica","Costa Rica","スペイン語","es-CR","コスタ・リカ","サンホセ","San José","San José","サン・ホセ","1821年独立","09-15","独立記念日","軍隊を持たず自然保護で世界をリードする中米の国の独立記念日","青は空と理想、白は平和と知恵、赤は国民の温かさと勇気を象徴。","1935年国交樹立。環境保全や平和外交で日本と価値観を共有する友好国。","岡山市—サンホセ"],
+            ["cu","americas","キューバ","Cuba","Cuba","スペイン語","es-CU","クーバ","ハバナ","Havana","La Habana","ラ・アバナ","1902年独立","01-01","革命記念日","音楽とクラシックカー、野球で有名なカリブ海の島国の記念日","3本の青線は独立当時の3地域、2本の白線は純潔、赤三角は平等と自由、白星は独立。","1929年国交樹立。野球を通じた交流が非常に盛んで、多くの選手が日本のプロ野球で活躍。",""],
+            ["dm","americas","ドミニカ国","Dominica","Dominica","英語","en-GB","ドミニカ","ロゾー","Roseau","Roseau","ロゾー","1978年独立","11-03","独立記念日","国旗に紫色のオウムが描かれた「カリブの自然の島」の独立記念日","緑は森、3色十字は信仰と民族、中央の赤い円と10の星、国鳥ミカドボウシインコ。","1978年国交樹立。水産施設や防災分野で日本の協力が続く。",""],
+            ["do","americas","ドミニカ共和国","Dominican Republic","República Dominicana","スペイン語","es-DO","レプブリカ・ドミニカーナ","サントドミンゴ","Santo Domingo","Santo Domingo","サント・ドミンゴ","1844年独立","02-27","独立記念日","カリブ海の野球大国として知られる国の独立記念日","青は自由、赤は独立の犠牲、白い十字は信仰と団結。中央に聖書を含む国章を配す。","1934年国交樹立。戦後の日本人移住の歴史があり、プロ野球選手の活躍でも身近。",""],
+            ["ec","americas","エクアドル","Ecuador","Ecuador","スペイン語","es-EC","エクアドル","キト","Quito","Quito","キト","1809年独立運動","08-10","独立記念日","赤道直下に位置しガラパゴス諸島を擁する国の独立記念日","黄は豊かな国土と太陽、青は空と海、赤は独立の犠牲。中央にアンデスコンドルの国章。","1918年日エ修好通商航海条約。バナナやバラの輸入、ガラパゴス保全で交流。",""],
+            ["sv","americas","エルサルバドル","El Salvador","El Salvador","スペイン語","es-SV","エル・サルバドル","サンサルバドル","San Salvador","San Salvador","サン・サルバドル","1821年独立","09-15","独立記念日","太平洋に面する中米の火山の国の独立記念日","青は太平洋とカリブ海、白は平和。中央の国章には5つの火山と自由の帽子。","1935年国交樹立。防災技術や地熱発電、インフラ整備で協力。",""],
+            ["gd","americas","グレナダ","Grenada","Grenada","英語","en-GB","グレナダ","セントジョージズ","St. George's","St. George's","セントジョージズ","1974年独立","02-07","独立記念日","国旗に香辛料ナツメグが描かれた「スパイスの島」の独立記念日","赤は勇気、黄は太陽、緑は農業。左に名産のナツメグ、7つの星は7行政区を象徴。","1975年国交樹立。水産施設整備や気候変動対策で協力。",""],
+            ["gt","americas","グアテマラ","Guatemala","Guatemala","スペイン語","es-GT","グアテマラ","グアテマラシティ","Guatemala City","Ciudad de Guatemala","グアテマラ","1821年独立","09-15","独立記念日","マヤ文明のティカル遺跡と美しい国鳥ケツァールの国の独立記念日","水色は太平洋とカリブ海、白は平和。中央に自由の象徴ケツァールと独立の日付。","1935年国交樹立。香り高いコーヒーやマヤ遺跡研究、防災分野で緊密。",""],
+            ["gy","americas","ガイアナ","Guyana","Guyana","英語","en-GB","ガイアナ","ジョージタウン","Georgetown","Georgetown","ジョージタウン","1966年独立","05-26","独立記念日","「豊かな水の地」を意味する南米唯一の英語公用国の独立記念日","緑は森と農業、黄金の矢じりは資源と未来への前進、赤三角は建国の情熱。","1967年国交樹立。治水・インフラやエネルギー分野での関係が拡大。",""],
+            ["ht","americas","ハイチ","Haiti","Haïti / Ayiti","フランス語・ハイチ語","fr-FR","アイティ","ポルトープランス","Port-au-Prince","Port-au-Prince","ポルトープランス","1804年独立","01-01","独立記念日","中南米で最初に独立を果たしたカリブ海の国の独立記念日","フランス三色旗から白を除いた青と赤。中央の国章にヤシの木と「団結は力」の標語。","1956年国交樹立。震災復興や保健・教育分野での人道支援を実施。",""],
+            ["hn","americas","ホンジュラス","Honduras","Honduras","スペイン語","es-HN","オンドゥラス","テグシガルパ","Tegucigalpa","Tegucigalpa","テグシガルパ","1821年独立","09-15","独立記念日","コパンのマヤ遺跡を擁する中米の国の独立記念日","ターコイズブルーは太平洋とカリブ海、白は平和、5つの星は中米連邦5カ国の団結。","1935年国交樹立。JICAの防災・教育・考古学支援が長年にわたり続く。",""],
+            ["jm","americas","ジャマイカ","Jamaica","Jamaica","英語","en-JM","ジャマイカ","キングストン","Kingston","Kingston","キングストン","1962年独立","08-06","独立記念日","レゲエ音楽と陸上短距離王国として知られるカリブ海の島国の独立記念日","赤も白も青も使わない希少な国旗。黒は困難を乗り越える力、黄は太陽と資源、緑は希望。","1964年国交樹立。ブルーマウンテンコーヒーの最大の輸入国が日本！",""],
+            ["mx","americas","メキシコ","Mexico","México","スペイン語","es-MX","メヒコ","メキシコシティ","Mexico City","Ciudad de México","シウダ・デ・メヒコ","1810年独立運動","09-16","独立記念日","アステカ・マヤ文明とタコス、マリアッチの国の独立記念日","緑は希望、白は団結、赤は英雄の犠牲。中央の鷲と蛇とサボテンは首都建国伝説。","1888年日墨修好通商条約（日本初の平等条約）。自動車産業や食文化で深い絆。","名古屋市—メキシコシティ、京都市—グアダラハラ、御宿町（千葉）—アカプルコ"],
+            ["ni","americas","ニカラグア","Nicaragua","Nicaragua","スペイン語","es-NI","ニカラグア","マナグア","Managua","Managua","マナグア","1821年独立","09-15","独立記念日","火山と巨大な湖が点在する中米の国の独立記念日","青は二つの大洋、白は平和。中央の三角形に5つの火山と平和の虹、自由の帽子。","1935年国交樹立。橋梁整備や保健・防災分野で協力してきた。",""],
+            ["pa","americas","パナマ","Panama","Panamá","スペイン語","es-PA","パナマ","パナマシティ","Panama City","Ciudad de Panamá","パナマ","1903年独立","12-31","パナマ運河完全返還記念日","大洋を結ぶ運河の完全返還記念日","白は平和、赤と青は二大政党の調和、青い星は純潔と誠実、赤い星は法と権威。","1904年国交樹立。パナマ運河は日本の海上貿易の大動脈で、都市鉄道建設も日本が協力。","今治市（愛媛）—パナマ市（海事交流）"],
+            ["py","americas","パラグアイ","Paraguay","Paraguay","スペイン語・グアラニー語","es-PY","パラグアイ","アスンシオン","Asunción","Asunción","アスンシオン","1811年独立","05-14","独立記念日","表と裏でデザインが異なる珍しい国旗を持つ南米の国の独立記念日","赤は正義、白は平和、青は自由。表は国章の五月の星、裏はライオンと自由の帽子。","1919年日パ通商条約。日本人移住者が大豆栽培を広め、極めて強い親日国。",""],
+            ["pe","americas","ペルー","Peru","Perú","スペイン語・ケチュア語","es-PE","ペルー","リマ","Lima","Lima","リマ","1821年独立","07-28","独立記念日","マチュピチュとナスカの地上絵を擁するアンデスの国の独立記念日","赤は独立の犠牲、白は平和と自由。建国時に飛び立ったフラミンゴの色に由来する伝説も。","1873年日秘修好通商航海条約（中南米初の国交）。約20万人の日系人が暮らす親日国。","京都市—クスコ"],
+            ["kn","americas","セントクリストファー・ネイビス","Saint Kitts and Nevis","Saint Kitts and Nevis","英語","en-GB","セントキッツ・アンド・ネイビス","バセテール","Basseterre","Basseterre","バセテール","1983年独立","09-19","独立記念日","西半球で最も面積が小さいカリブ海の島国の独立記念日","緑は肥沃な大地、赤は自由の闘い、黄は太陽、黒はルーツ、2つの白星は希望と2つの島。","1985年国交樹立。水産施設整備や防災分野で協力。",""],
+            ["lc","americas","セントルシア","Saint Lucia","Saint Lucia","英語","en-GB","セントルシア","カストリーズ","Castries","Castries","カストリーズ","1979年独立","02-22","独立記念日","世界遺産ピトン山を幾何学的に描いたカリブ海の島国の独立記念日","水色は海と空、黒い三角と白縁は文化の調和、黄色の三角は太陽と双子山ピトン。","1980年国交樹立。水産や環境保全分野で友好関係を維持。",""],
+            ["vc","americas","セントビンセント・グレナディーン","Saint Vincent and the Grenadines","Saint Vincent and the Grenadines","英語","en-GB","セントビンセント","キングスタウン","Kingstown","Kingstown","キングスタウン","1979年独立","10-27","独立記念日","3つの緑のひし形がV字に並ぶカリブ海の島国の独立記念日","青は空と海、黄は温かさと砂浜、緑は自然、3つのひし形は「アンティル諸島の宝石」。","1980年国交樹立。水産分野や気候変動対策で協力。",""],
+            ["sr","americas","スリナム","Suriname","Suriname","オランダ語","nl-NL","スリナム","パラマリボ","Paramaribo","Paramaribo","パラマリボ","1975年独立","11-25","独立記念日","南米で唯一のオランダ語公用国の独立記念日","緑は豊かな国土、白は正義と自由、赤は進歩と愛、中央の金星は多民族の団結。","1975年国交樹立。水産（エビ輸入）や環境分野で交流。",""],
+            ["tt","americas","トリニダード・トバゴ","Trinidad and Tobago","Trinidad and Tobago","英語","en-GB","トリニダード・アンド・トバゴ","ポートオブスペイン","Port of Spain","Port of Spain","ポート・オブ・スペイン","1962年独立","08-31","独立記念日","スティールパン発祥の地であるカリブ海の国の独立記念日","赤は国民の活力と太陽、黒は団結と資源、白線は平等と海を象徴。","1964年国交樹立。スティールパン音楽やエネルギー分野で交流。",""],
+            ["us","americas","アメリカ","United States","United States","英語","en-US","ユナイテッド・ステイツ","ワシントンD.C.","Washington, D.C.","Washington, D.C.","ワシントンD.C.","1776年独立","07-04","独立記念日","星条旗で知られる北米の大国の独立記念日","13本の紅白の縞は独立時の13州、青いカントンの50個の白い星は現在の50州を表す。","1854年日米和親条約。政治・経済・安全保障・文化すべてで最も重要な同盟国。","東京都—ニューヨーク、大阪市—サンフランシスコ、京都市—ボストン、神戸市—シアトル"],
+            ["uy","americas","ウルグアイ","Uruguay","Uruguay","スペイン語","es-UY","ウルグアイ","モンテビデオ","Montevideo","Montevideo","モンテビデオ","1825年独立宣言","08-25","独立記念日","第1回サッカーW杯開催国である南米の国の独立記念日","9本の青と白の縞は独立時の9県、左上の「五月の太陽」は自由と独立の象徴。","1921年国交樹立。畜産・デジタル分野やサッカーを通じた友好関係。",""],
+            ["ve","americas","ベネズエラ","Venezuela","Venezuela","スペイン語","es-VE","ベネスエラ","カラカス","Caracas","Caracas","カラカス","1811年独立宣言","07-05","独立記念日","世界最大の落差を誇るエンジェルフォールがある南米の国の独立記念日","黄は豊かな国土、青はカリブ海、赤は勇気、弧を描く8つの白星は独立時の8州。","1938年国交樹立。音楽教育エル・システマや野球選手の活躍で知られる。",""],
+
+            // --- オセアニア (14カ国) ---
+            ["au","oceania","オーストラリア","Australia","Australia","英語","en-AU","オーストラリア","キャンベラ","Canberra","Canberra","キャンベラ","1901年連邦結成","01-26","オーストラリアデー","コアラやカンガルー、グレートバリアリーフで人気の南半球の大国の記念日","左上にユニオンジャック、下に7芒星（連邦の星）、右側に南半球の象徴・南十字星。","1940年公使館交換・1952年再開。資源・観光・ワーキングホリデーで極めて親密な準同盟国。","名古屋市—シドニー、大阪市—メルボルン、神戸市—ブリスベン、奈良市—キャンベラ"],
+            ["fj","oceania","フィジー","Fiji","Fiji","英語・フィジー語","en-GB","フィジー","スバ","Suva","Suva","スヴァ","1970年独立","10-10","フィジーデー","南太平洋の交通・観光のハブでありラグビー強豪国の記念日","水色は太平洋、左上にユニオンジャック、右の国章にはサトウキビ・ヤシ・バナナ・平和の鳩。","1970年国交樹立。語学留学やラグビー選手たちの活躍で日本でも大人気。",""],
+            ["ki","oceania","キリバス","Kiribati","Kiribati","キリバス語・英語","en-GB","キリバス","タラワ","Tarawa","Tarawa","タラワ","1979年独立","07-12","独立記念日","赤道と日付変更線にまたがる太平洋の島国の独立記念日","赤は空、青い波線は太平洋、昇る太陽は17本の光線、頭上を舞うグンカンドリは自由。","1980年国交樹立。漁業協力や気候変動対策、宇宙追跡局の設置で関わりが深い。",""],
+            ["mh","oceania","マーシャル諸島","Marshall Islands","Majōl","マーシャル語・英語","en-US","マーシャル","マジュロ","Majuro","Majuro","マジュロ","1986年独立","05-01","憲法記念日","29の環礁と5つの島からなるミクロネシアの島国の記念日","青は太平洋、白とオレンジの斜線は2つの列島と繁栄、24芒星は24の自治体。","1988年国交樹立。戦前の歴史的縁があり、日本語由来の言葉も残る親日国。",""],
+            ["fm","oceania","ミクロネシア連邦","Micronesia","Micronesia","英語","en-US","ミクロネシア","パリキール","Palikir","Palikir","パリキール","1986年独立","11-03","独立記念日","4つの州の美しい島々からなる太平洋の連邦国家の独立記念日","水色は太平洋と平和、中央の4つの白い星は連邦を構成する4つの州を象徴。","1988年国交樹立。日系人の大統領も誕生するなど、深い歴史的・人的つながりを持つ。",""],
+            ["nr","oceania","ナウル","Nauru","Naoero","ナウル語・英語","en-AU","ナウル","ヤレン","Yaren","Yaren","ヤレン","1968年独立","01-31","独立記念日","世界で3番目に小さな面積を持つ太平洋の島国の独立記念日","青は太平洋、中央の黄線は赤道、すぐ南の12芒星は島の地理的位置と12の部族。","1968年国交樹立。公式SNSのユニークな発信で日本でも大きな話題に。",""],
+            ["nz","oceania","ニュージーランド","New Zealand","Aotearoa / New Zealand","英語・マオリ語","en-NZ","ニュージーランド","ウェリントン","Wellington","Wellington","ウェリントン","1907年自治領","02-06","ワイタンギデー","壮大な自然とラグビー・オールブラックスで有名な南半球の島国の記念日","濃い青地にユニオンジャックと、白い縁取りのある4つの赤い星（南十字星）。","1952年国交樹立。酪農製品・キウイ・留学・ラグビー交流で非常に身近な友好国。","堺市（大阪）—ウェリントン、福岡市—オークランド、倉敷市—クライストチャーチ"],
+            ["pw","oceania","パラオ","Palau","Belau","パラオ語・英語","en-US","ベラウ","マルキョク","Ngerulmud","Ngerulmud","ンゲルルムド","1994年独立","10-01","独立記念日","日本の日の丸に似た満月の国旗を持つ太平洋の島国の独立記念日","青は太平洋、黄色い円は平和と調和の象徴である満月を表す。バングラデシュと同様、風にはためいたときに中央に見えるよう、あえて旗竿側（左寄り）に配置されている。","1994年国交樹立。世界屈指の親日国で、日本が建設したKBブリッジが友好の象徴。","横須賀市—コロール"],
+            ["pg","oceania","パプアニューギニア","Papua New Guinea","Papua New Guinea","英語・トク・ピシン","en-AU","パプアニューギニア","ポートモレスビー","Port Moresby","Port Moresby","ポートモレスビー","1975年独立","09-16","独立記念日","国旗に美しいゴクラクチョウが描かれた南太平洋の国の独立記念日","黒と赤の斜め二分割に、南十字星と自由に羽ばたく黄金のゴクラクチョウ（極楽鳥）。","1975年国交樹立。LNG供給国であり、戦没者慰霊やインフラ整備で深い関わり。",""],
+            ["ws","oceania","サモア","Samoa","Sāmoa","サモア語・英語","en-NZ","サモア","アピア","Apia","Apia","アピア","1962年独立","06-01","独立記念日","ポリネシアの伝統文化が色濃く残る南太平洋の島国の独立記念日","赤は勇気、青は自由、左上の青い四角の中に5つの白い星からなる南十字星。","1973年国交樹立。ラグビーや相撲、防災・港湾整備で良好な関係。",""],
+            ["sb","oceania","ソロモン諸島","Solomon Islands","Solomon Islands","英語","en-AU","ソロモン","ホニアラ","Honiara","Honiara","ホニアラ","1978年独立","07-07","独立記念日","約1000の島々からなる南太平洋の国の独立記念日","青は海、緑は豊かな大地、黄色の斜線は太陽、5つの白い星は主要な5つの島群。","1978年国交樹立。国際空港整備や戦没者慰霊、水産分野で深い関係。",""],
+            ["to","oceania","トンガ","Tonga","Tonga","トンガ語・英語","en-NZ","トンガ","ヌクアロファ","Nukuʻalofa","Nukuʻalofa","ヌクアロファ","1970年保護領終了","11-04","憲法記念日","南太平洋唯一の王国でありラグビー強豪国の記念日","赤はキリストの愛、白いカントンは純潔、赤い十字架はキリスト教信仰を象徴。","1970年国交樹立。皇室と王室の親交が深く、そろばん教育が全国に普及している。",""],
+            ["tv","oceania","ツバル","Tuvalu","Tuvalu","ツバル語・英語","en-AU","ツバル","フナフティ","Funafuti","Funafuti","フナフティ","1978年独立","10-01","独立記念日","9つのサンゴ礁の島々からなる太平洋の島国の独立記念日","水色は太平洋、左上にユニオンジャック、9つの金星は国を構成する9つの島の位置。","1979年国交樹立。海面上昇への気候変動対策や防災分野で日本が協力。",""],
+            ["vu","oceania","バヌアツ","Vanuatu","Vanuatu","ビスラマ語・英・仏","en-AU","バヌアツ","ポートビラ","Port Vila","Port Vila","ポートヴィラ","1980年独立","07-30","独立記念日","バンジージャンプの起源とされる儀式が残る南太平洋の島国の独立記念日","赤は人々の絆、緑は豊かな島、黒は国民、Y字の黄線は太陽と島々の形、猪の牙は繁栄。","1981年国交樹立。港湾整備や火山・地震防災分野で協力。",""]
+        ];
+
+        const COUNTRIES = RAW_COUNTRIES.map(r => {
+            const [monthStr, dayStr] = r[13].split("-");
+            return {
+                code: r[0],
+                region: r[1],
+                regionName: REGION_NAMES[r[1]],
+                emoji: codeToEmoji(r[0]),
+                nameJa: r[2],
+                nameEn: r[3],
+                nameLocal: r[4],
+                lang: r[5],
+                langCode: r[6],
+                pronJa: r[7],
+                capJa: r[8],
+                capEn: r[9],
+                capLocal: r[10],
+                capPron: r[11],
+                founded: r[12],
+                anniv: {
+                    mmdd: r[13],
+                    month: parseInt(monthStr, 10),
+                    day: parseInt(dayStr, 10),
+                    name: r[14],
+                    hint: r[15]
+                },
+                motif: r[16],
+                jpHistory: r[17],
+                sisterCities: r[18]
+            };
+        });
+
+        // =========================================================================
+        // 3. 状態管理 & 安全なストレージラッパー（インメモリフォールバック付き）
+        // =========================================================================
+        const state = {
+            selectedRegion: "all",
+            selectedMode: "q10",
+            encycRegion: "all",
+            encycOnlyUnmastered: false,
+            quizKind: "normal", // "normal" | "daily" | "special_similar" | "special_festivals"
+            isPlaying: false,
+            isAnswered: false,
+            pool: [],
+            queue: [],
+            specialItems: [],
+            similarLimit: 10,
+            questionIndex: 0,
+            totalQuestions: 10,
+            score: 0,
+            correctCount: 0,
+            newlyMasteredCount: 0,
+            combo: 0,
+            maxCombo: 0,
+            wrongList: [],
+            historyList: [],
+            currentQuestion: null,
+            currentOptions: [],
+            currentDailyMeta: null,
+            dailyDateStr: "",
+            dailyPicks: [],
+            soundEnabled: true,
+            resetConfirmStep: false
+        };
+
+        let memoryStore = {
+            highScores: {},
+            dailyRecords: {},
+            dailyStreak: 0,
+            lastDailyDate: null,
+            masteredCodes: []
+        };
+
+        function loadStore() {
+            try {
+                const raw = window.localStorage.getItem(STORAGE_KEY);
+                if (!raw) return memoryStore;
+                const parsed = JSON.parse(raw);
+                memoryStore = {
+                    highScores: parsed.highScores && typeof parsed.highScores === "object" ? parsed.highScores : {},
+                    dailyRecords: parsed.dailyRecords && typeof parsed.dailyRecords === "object" ? parsed.dailyRecords : {},
+                    dailyStreak: typeof parsed.dailyStreak === "number" ? parsed.dailyStreak : 0,
+                    lastDailyDate: typeof parsed.lastDailyDate === "string" ? parsed.lastDailyDate : null,
+                    masteredCodes: Array.isArray(parsed.masteredCodes) ? parsed.masteredCodes : []
+                };
+                return memoryStore;
+            } catch (e) {
+                return memoryStore;
+            }
+        }
+
+        function saveStore(data) {
+            memoryStore = data;
+            try {
+                window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                // iframe制限・プライベートブラウズ時はインメモリ保持のみ
+            }
+        }
+
+        function saveHighScore(region, mode, score) {
+            const store = loadStore();
+            const key = `${region}_${mode}`;
+            const prev = store.highScores[key];
+            if (prev === undefined || score > prev) {
+                store.highScores[key] = score;
+                saveStore(store);
+                return true;
+            }
+            return false;
+        }
+
+        function markCountryMastered(code) {
+            const store = loadStore();
+            if (!store.masteredCodes.includes(code)) {
+                store.masteredCodes.push(code);
+                saveStore(store);
+                return true;
+            }
+            return false;
+        }
+
+        // iOS Safariでもズレない数値ベースの日付ユーティリティ
+        function formatYMD(y, m, d) {
+            return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        }
+
+        function getTodayStr() {
+            const now = new Date();
+            return formatYMD(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        }
+
+        function parseDateSafe(dateStr) {
+            const parts = String(dateStr || "").split("-");
+            if (parts.length === 3) {
+                const y = parseInt(parts[0], 10);
+                const m = parseInt(parts[1], 10);
+                const d = parseInt(parts[2], 10);
+                if (!Number.isNaN(y) && !Number.isNaN(m) && !Number.isNaN(d)) {
+                    return { year: y, month: m, day: d };
+                }
+            }
+            const now = new Date();
+            return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+        }
+
+        function saveDailyResult(dateStr, score, correctCount) {
+            const store = loadStore();
+            const prev = store.dailyRecords[dateStr];
+            if (!prev || score > prev.score || (score === prev.score && correctCount > prev.correctCount)) {
+                store.dailyRecords[dateStr] = { score, correctCount };
+            }
+            const todayStr = getTodayStr();
+            if (dateStr === todayStr && store.lastDailyDate !== todayStr) {
+                const now = new Date();
+                const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+                const yestStr = formatYMD(yest.getFullYear(), yest.getMonth() + 1, yest.getDate());
+                store.dailyStreak = (store.lastDailyDate === yestStr) ? (store.dailyStreak + 1) : 1;
+                store.lastDailyDate = todayStr;
+            }
+            saveStore(store);
+        }
+
+        // =========================================================================
+        // 4. 効果音（純粋なWeb Audio API）＆ トースト通知
+        // =========================================================================
+        let audioCtx = null;
+        let toastTimer = null;
+
+        function showToast(msg, duration = 3400) {
+            const el = document.getElementById("toast");
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove("hidden");
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), duration);
+        }
+
+        function updateSoundButtonUI() {
+            const btn = document.getElementById("settings-sound-btn");
+            if (!btn) return;
+            if (state.soundEnabled) {
+                btn.textContent = "🔊 オン";
+                btn.className = "px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs transition-colors";
+            } else {
+                btn.textContent = "🔇 オフ";
+                btn.className = "px-3.5 py-1.5 rounded-xl bg-slate-300 text-slate-700 font-bold text-xs transition-colors";
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            updateSoundButtonUI();
+            showToast(state.soundEnabled ? "🔊 効果音をオンにしました" : "🔇 効果音をオフにしました", 1800);
+        }
+
+        function playTone(ctx, freq, startOffset, duration, type = "triangle", gainPeak = 0.14) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + startOffset);
+            gain.gain.exponentialRampToValueAtTime(gainPeak, ctx.currentTime + startOffset + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + startOffset);
+            osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+        }
+
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === "suspended") {
+                    audioCtx.resume().catch(() => {});
+                }
+                if (type === "correct") {
+                    playTone(audioCtx, 523.25, 0.00, 0.12);
+                    playTone(audioCtx, 659.25, 0.07, 0.12);
+                    playTone(audioCtx, 783.99, 0.14, 0.22);
+                } else if (type === "wrong") {
+                    playTone(audioCtx, 164.81, 0.00, 0.14, "sawtooth", 0.08);
+                    playTone(audioCtx, 130.81, 0.10, 0.22, "sawtooth", 0.08);
+                } else if (type === "finish") {
+                    playTone(audioCtx, 523.25, 0.00, 0.15);
+                    playTone(audioCtx, 659.25, 0.08, 0.15);
+                    playTone(audioCtx, 783.99, 0.16, 0.15);
+                    playTone(audioCtx, 1046.50, 0.26, 0.38);
+                }
+            } catch (e) {
+                // 再生不可環境では無視
+            }
+        }
+
+        // =========================================================================
+        // 5. 読み上げ機能（Web Speech API ＋ 1.2秒タイムアウト検出＆発音ハイライト）
+        // =========================================================================
+        let cachedVoices = [];
+
+        function refreshVoices() {
+            if (!("speechSynthesis" in window)) return;
+            try {
+                cachedVoices = window.speechSynthesis.getVoices() || [];
+            } catch (e) {
+                cachedVoices = [];
+            }
+        }
+
+        if ("speechSynthesis" in window) {
+            refreshVoices();
+            if ("onvoiceschanged" in window.speechSynthesis) {
+                window.speechSynthesis.onvoiceschanged = refreshVoices;
+            }
+        }
+
+        function highlightPronunciation(pronElId) {
+            if (!pronElId) return;
+            const el = document.getElementById(pronElId);
+            if (!el) return;
+            el.classList.remove("animate-pron-highlight");
+            void el.offsetWidth;
+            el.classList.add("animate-pron-highlight");
+        }
+
+        function speakText(text, langCode, langLabel, pronElId = "") {
+            highlightPronunciation(pronElId);
+            if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+                showToast("🔇 このブラウザは音声読み上げに非対応です。カタカナ発音ガイドをご参照ください。");
+                return;
+            }
+            try {
+                refreshVoices();
+                window.speechSynthesis.cancel();
+
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = langCode || "en-US";
+                utter.rate = 0.95;
+
+                const baseLang = (langCode || "en").split("-")[0].toLowerCase();
+                const matched = cachedVoices.find(v => v.lang && v.lang.toLowerCase() === (langCode || "").toLowerCase())
+                    || cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith(baseLang));
+                let fallbackUsed = false;
+
+                if (matched) {
+                    utter.voice = matched;
+                } else if (cachedVoices.length > 0) {
+                    const enVoice = cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+                    if (enVoice) {
+                        utter.voice = enVoice;
+                        utter.lang = enVoice.lang;
+                        fallbackUsed = baseLang !== "en";
+                    }
+                }
+
+                let started = false;
+                utter.onstart = () => {
+                    started = true;
+                    if (fallbackUsed) {
+                        showToast(`🔊 ${langLabel}音声がないため代替音声で再生中です`, 2400);
+                    }
+                };
+                utter.onerror = () => {
+                    showToast("🔇 音声読み上げが制限されています（消音モード解除や外部ブラウザをお試しください）");
+                };
+
+                window.speechSynthesis.speak(utter);
+
+                setTimeout(() => {
+                    if (!started && !window.speechSynthesis.speaking) {
+                        showToast("🔇 ブラウザの読み上げが制限されている可能性があります。カタカナ発音ガイドをご参照ください。");
+                    }
+                }, 1200);
+            } catch (e) {
+                showToast("🔇 音声の再生に失敗しました。カタカナ発音ガイドをご参照ください。");
+            }
+        }
+
+        function runAudioTest() {
+            playSound("correct");
+            speakText("Hello! Audio test.", "en-US", "英語");
+            showToast("🔊 音テストを実行中… 聞こえない場合は消音モード解除をお試しください。", 3000);
+        }
+
+        // =========================================================================
+        // 6. 画面遷移・モーダル制御・自己診断ハーネス
+        // =========================================================================
+        const ALL_SCREENS = [
+            "screen-start",
+            "screen-daily-lobby",
+            "screen-quiz",
+            "screen-result",
+            "screen-encyc"
+        ];
+
+        function showScreen(screenId) {
+            ALL_SCREENS.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle("hidden", id !== screenId);
+            });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function updateNavHighlight(activeTab) {
+            const map = { home: "nav-home", daily: "nav-daily", encyc: "nav-encyc" };
+            Object.entries(map).forEach(([key, id]) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.className = key === activeTab
+                    ? "px-2 sm:px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition-all whitespace-nowrap"
+                    : "px-2 sm:px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all whitespace-nowrap";
+            });
+        }
+
+        function switchTab(tab) {
+            state.isPlaying = false;
+            updateNavHighlight(tab);
+            if (tab === "home") {
+                renderStartScreen();
+                showScreen("screen-start");
+            } else if (tab === "daily") {
+                openDailyLobby();
+            } else if (tab === "encyc") {
+                renderEncyclopediaFilters();
+                renderEncyclopedia();
+                showScreen("screen-encyc");
+            }
+        }
+
+        function isAnyModalOpen() {
+            const dModal = document.getElementById("detail-modal");
+            const sModal = document.getElementById("settings-modal");
+            return (dModal && !dModal.classList.contains("hidden")) || (sModal && !sModal.classList.contains("hidden"));
+        }
+
+        function openSettingsModal() {
+            state.resetConfirmStep = false;
+            const resetBtn = document.getElementById("btn-reset-progress");
+            if (resetBtn) resetBtn.textContent = "記録をリセット";
+            const diagEl = document.getElementById("self-diag-result");
+            if (diagEl) {
+                diagEl.classList.add("hidden");
+                diagEl.innerHTML = "";
+            }
+            updateSoundButtonUI();
+            document.getElementById("settings-modal").classList.remove("hidden");
+        }
+
+        function closeSettingsModal() {
+            document.getElementById("settings-modal").classList.add("hidden");
+        }
+
+        function runSelfDiagnostics() {
+            const out = document.getElementById("self-diag-result");
+            if (!out) return;
+            const lines = [];
+            let errCount = 0;
+
+            // 1. 193カ国マスタ検査
+            const codeSet = new Set();
+            let dupCount = 0;
+            let missingCount = 0;
+            for (const c of COUNTRIES) {
+                if (!c.code || codeSet.has(c.code)) dupCount++;
+                codeSet.add(c.code);
+                if (!c.nameJa || !c.nameEn || !c.capJa || !c.motif || !c.jpHistory || !/^\d{2}-\d{2}$/.test(c.anniv.mmdd)) {
+                    missingCount++;
+                }
+            }
+            const masterOk = COUNTRIES.length === 193 && dupCount === 0 && missingCount === 0;
+            if (!masterOk) errCount++;
+            lines.push(`${masterOk ? "✅" : "❌"} 193カ国マスタ: ${COUNTRIES.length}件 (重複:${dupCount}, 欠損:${missingCount})`);
+
+            // 2. そっくりペア参照検査
+            let pairErr = 0;
+            for (const p of SIMILAR_FLAG_PAIRS) {
+                if (!Array.isArray(p.codes) || p.codes.length !== 2 || !p.tip || !codeSet.has(p.codes[0]) || !codeSet.has(p.codes[1])) {
+                    pairErr++;
+                }
+            }
+            if (pairErr > 0) errCount++;
+            lines.push(`${pairErr === 0 ? "✅" : "❌"} そっくりペア: ${SIMILAR_FLAG_PAIRS.length}組 (参照エラー:${pairErr})`);
+
+            // 3. 風習イベント参照検査
+            let evCount = 0;
+            let evErr = 0;
+            for (const [mmdd, list] of Object.entries(SPECIAL_DAY_EVENTS)) {
+                if (!/^\d{2}-\d{2}$/.test(mmdd)) evErr++;
+                for (const ev of list) {
+                    evCount++;
+                    if (!codeSet.has(ev.code) || !ev.hint || !ev.reveal) evErr++;
+                }
+            }
+            if (evErr > 0) errCount++;
+            lines.push(`${evErr === 0 ? "✅" : "❌"} 風習・出来事枠: ${evCount}件 (参照エラー:${evErr})`);
+
+            // 4. 366日分（うるう年2024年）のデイリー選出テスト
+            let daysChecked = 0;
+            let dayErr = 0;
+            const dt = new Date(2024, 0, 1);
+            while (dt.getFullYear() === 2024) {
+                const ymd = formatYMD(2024, dt.getMonth() + 1, dt.getDate());
+                const picks = getDailyThreeCountries(ymd);
+                const uniq = new Set((picks || []).map(p => p.country && p.country.code).filter(Boolean));
+                if (!Array.isArray(picks) || picks.length !== 3 || uniq.size !== 3) dayErr++;
+                daysChecked++;
+                dt.setDate(dt.getDate() + 1);
+            }
+            if (dayErr > 0) errCount++;
+            lines.push(`${dayErr === 0 ? "✅" : "❌"} 366日デイリー選出: ${daysChecked}日検査 (異常:${dayErr})`);
+
+            const summary = errCount === 0
+                ? `<p class="font-bold text-emerald-700 pt-1 border-t border-slate-100">🎉 全4項目パス！異常はありません。</p>`
+                : `<p class="font-bold text-rose-700 pt-1 border-t border-slate-100">🚨 ${errCount}項目で異常を検出しました。</p>`;
+
+            out.innerHTML = lines.map(l => `<p class="text-slate-700">${l}</p>`).join("") + summary;
+            out.classList.remove("hidden");
+            showToast(errCount === 0 ? "✅ 自己診断：全項目パスしました！" : "⚠️ 自己診断で問題が見つかりました", 2600);
+        }
+
+        function handleResetProgressClick() {
+            const btn = document.getElementById("btn-reset-progress");
+            if (!state.resetConfirmStep) {
+                state.resetConfirmStep = true;
+                btn.textContent = "本当にリセットする";
+                showToast("⚠️ もう一度押すと193カ国の正解記録がリセットされます", 3000);
+                return;
+            }
+            const store = loadStore();
+            store.masteredCodes = [];
+            saveStore(store);
+            state.resetConfirmStep = false;
+            btn.textContent = "記録をリセット";
+            closeSettingsModal();
+            renderStartScreen();
+            if (!document.getElementById("screen-encyc").classList.contains("hidden")) {
+                renderEncyclopedia();
+            }
+            showToast("🔄 コンプリート記録をリセットしました", 2600);
+        }
+
+        // =========================================================================
+        // 7. 「今日の3カ国」選出アルゴリズム（当日一致＋風習枠バランス混合＋366日補完）
+        // =========================================================================
+        const SPECIAL_DAY_EVENTS = {
+            "01-01": [
+                { code: "jp", hint: "初詣やおせち料理で新しい年を祝う東アジアの島国", reveal: "元日（お正月）：初詣やおせち料理、お年玉などで新年を祝う伝統" },
+                { code: "at", hint: "元日の朝に世界中で中継される「ニューイヤーコンサート」の開催国", reveal: "ウィーン・フィル ニューイヤーコンサート：毎年1月1日に開催される新年の風物詩" }
+            ],
+            "01-06": [
+                { code: "es", hint: "1月6日に東方の三博士が子どもたちにプレゼントを届ける風習がある国", reveal: "公現祭（レジェス・マゴス）：スペインでは1月6日に子どもたちが贈り物を受け取る" },
+                { code: "fr", hint: "1月6日頃に陶器の小さな人形入りのパイを切り分けて楽しむ国", reveal: "ガレット・デ・ロワ：公現祭に伝統菓子を切り分け、フェーヴが当たった人が王様になる風習" }
+            ],
+            "02-02": [
+                { code: "us", hint: "2月2日にリス科の動物が影を見るかどうかで春の訪れを占う風習がある国", reveal: "グラウンドホッグデー：マーモットが自分の影を見るかで冬の終わりを占う伝統行事" },
+                { code: "fr", hint: "2月2日にコインを握ってクレープを焼くと幸運が訪れると伝わる国", reveal: "シャンドルール（クレープの日）：丸いクレープを太陽に見立てて春の訪れを祝う日" }
+            ],
+            "02-14": [
+                { code: "it", hint: "バレンタインデーの由来となった聖人が眠る地中海の国", reveal: "聖バレンタインの故郷：愛の守護聖人ウァレンティヌスゆかりの地" },
+                { code: "fi", hint: "2月14日を恋人だけでなく「友達の日」として友情を祝う北欧の国", reveal: "ユスタヴァンパイヴァ（友達の日）：フィンランドでは友人同士でカードや贈り物を交換する" },
+                { code: "jp", hint: "2月14日にチョコレートを贈る独自の文化が根付いた東アジアの国", reveal: "日本のバレンタイン文化：チョコレートを贈る習慣と1ヶ月後のホワイトデーが定着" }
+            ],
+            "02-29": [
+                { code: "ie", hint: "うるう日の2月29日に女性からプロポーズできる古い伝承が残る島国", reveal: "うるう日のプロポーズ伝承：アイルランドでは5世紀頃からこの日の特別な風習が伝わる" },
+                { code: "eg", hint: "現在の太陽暦（うるう年）の原型となった暦を古代に生み出した国", reveal: "太陽暦の起源：古代エジプトの天文学が現代の365日＋うるう年の基礎を築いた" },
+                { code: "gr", hint: "うるう年に結婚すると縁起が悪いという言い伝えが残る地中海の国", reveal: "ギリシャのうるう年伝承：伝統的にうるう年の結婚を避ける風習がある" }
+            ],
+            "03-08": [
+                { code: "it", hint: "3月8日の国際女性デーに黄色い「ミモザの花」を贈り合う国", reveal: "ミモザの日（フェスタ・デッラ・ドンナ）：女性に感謝を込めてミモザの花を贈る風習" }
+            ],
+            "03-17": [
+                { code: "us", hint: "3月17日に大都市の川を丸ごと緑色に染めてお祝いする国", reveal: "シカゴ川の緑色染め：アイルランド系移民の伝統として聖パトリックの日に川を緑に染める" }
+            ],
+            "03-20": [
+                { code: "ir", hint: "春分の日に新しい年「ノウルーズ」を迎えて祝う中東の国", reveal: "ノウルーズ（春分の新年）：イランを中心に3000年以上続く春の訪れを祝う新年祭" },
+                { code: "uz", hint: "春分の日を伝統の新年として大鍋の甘い料理「スマラク」を作って祝う中央アジアの国", reveal: "ノウルーズ祭：中央アジアでも春分の日を盛大に祝い、伝統料理を分かち合う" }
+            ],
+            "04-01": [
+                { code: "fr", hint: "4月1日に背中に紙の魚をこっそり貼る「4月の魚」のいたずらがある国", reveal: "ポワソン・ダヴリル（4月の魚）：フランスではエイプリルフールに魚の絵を貼って遊ぶ" },
+                { code: "gb", hint: "4月1日の午前中だけユーモアあふれるジョークが許される伝統がある国", reveal: "エイプリルフール：イギリスでは正午までにジョークを言うのが伝統的なルール" },
+                { code: "jp", hint: "4月1日に新年度・入学式・入社式が一斉にスタートする東アジアの国", reveal: "新年度の始まり：日本では桜の季節に合わせて学校や企業の新年度が4月1日に始まる" }
+            ],
+            "04-22": [
+                { code: "cr", hint: "アースデイにちなみ、国土の約4分の1を自然保護区にする環境先進国", reveal: "アースデイ（地球の日）：コスタリカは再生可能エネルギーと生物多様性保全で世界を牽引" },
+                { code: "br", hint: "「地球の肺」とも呼ばれる世界最大級の熱帯雨林を擁する南米の大国", reveal: "アースデイ（地球の日）：アマゾン熱帯雨林は地球の気候と生態系を支える重要な存在" }
+            ],
+            "04-23": [
+                { code: "es", hint: "4月23日に大切な人へ「本とバラ」を贈り合うロマンチックな日がある国", reveal: "サン・ジョルディの日：カタルーニャ地方発祥で、世界本の日（4月23日）の由来になった" }
+            ],
+            "05-01": [
+                { code: "fr", hint: "5月1日に幸運を願って「すずらんの花」を贈り合う風習がある国", reveal: "すずらんの日（ミュゲの日）：5月1日にすずらんを贈ると幸福が訪れると伝えられる" },
+                { code: "fi", hint: "5月1日のメーデーに白い学生帽をかぶって春の到来を盛大に祝う北欧の国", reveal: "ヴァップ（Vappu）：フィンランド最大級の春の祝祭で、広場に人々が集まり祝う" }
+            ],
+            "05-05": [
+                { code: "jp", hint: "5月5日にこいのぼりを揚げて子どもの健やかな成長を願う国", reveal: "こどもの日（端午の節句）：こいのぼりや五月人形を飾り、柏餅やちまきを食べて祝う" },
+                { code: "mx", hint: "5月5日に歴史的な勝利を祝う「シンコ・デ・マヨ」の祭典で知られる国", reveal: "シンコ・デ・マヨ：1862年プエブラの戦いの勝利を記念し、音楽や料理で祝う日" },
+                { code: "kr", hint: "5月5日を「オリニナル（こどもの日）」として家族で楽しく過ごす国", reveal: "オリニナル（こどもの日）：韓国でも5月5日は国民の祝日として子どもたちを祝う" }
+            ],
+            "06-21": [
+                { code: "se", hint: "夏至の時期に花冠をかぶり「メイポール」の周りで踊る北欧の国", reveal: "夏至祭（ミッドソマー）：スウェーデンでクリスマスと並ぶ大切な夏の祝祭" },
+                { code: "no", hint: "夏至の頃に太陽が沈まない「白夜」が見られるフィヨルドの国", reveal: "夏至・白夜の季節：ノルウェー北部では真夜中も太陽が沈まない白夜が訪れる" },
+                { code: "pe", hint: "南半球の冬至（6月）にインカ帝国の「太陽の祭り」が開かれる南米の国", reveal: "インティ・ライミ（太陽の祭り）：クスコで古代インカの太陽神を称える壮大な祭典" }
+            ],
+            "07-04": [
+                { code: "ph", hint: "かつて7月4日を独立記念日として祝っていた東南アジアの島国", reveal: "比米友好の日：フィリピンは1946年7月4日にアメリカから独立し、現在も友好の日として記念" }
+            ],
+            "07-07": [
+                { code: "jp", hint: "7月7日に願い事を書いた短冊を笹に飾る星祭りの風習がある国", reveal: "七夕（たなばた）：織姫と彦星の伝説にちなみ、短冊に願いを込めて飾る夏の風物詩" }
+            ],
+            "07-14": [
+                { code: "fr", hint: "7月14日にシャンゼリゼ通りのパレードと夜の花火で沸き立つ国", reveal: "パリ祭（革命記念日）：フランス全土で花火や舞踏会が開かれる最大の祝日" }
+            ],
+            "08-15": [
+                { code: "it", hint: "8月15日を「フェラゴスト」と呼び、真夏のバカンスを楽しむ地中海の国", reveal: "フェラゴスト（聖母被昇天祭）：イタリアでは8月15日を中心に全国で夏の大型休暇に入る" }
+            ],
+            "09-21": [
+                { code: "jp", hint: "9月21日の国際平和デーにちなみ、国連本部に「平和の鐘」を寄贈した国", reveal: "国際平和デー：日本の人々が世界中のコインを集めて鋳造した平和の鐘が国連本部で鳴らされる" }
+            ],
+            "10-24": [
+                { code: "us", hint: "10月24日の国連デーにちなみ、国際連合の本部が置かれている大国", reveal: "国連デー：1945年10月24日に国連憲章が発効。ニューヨークに国連本部が置かれている" }
+            ],
+            "10-31": [
+                { code: "ie", hint: "ハロウィンの起源とされる古代ケルトの収穫祭「サウィン」発祥の島国", reveal: "ハロウィンの起源：アイルランドの古代ケルト人の祭り「サウィン」が現代のハロウィンの原点" },
+                { code: "us", hint: "10月31日にカボチャのランタンを飾り、仮装して「トリック・オア・トリート」を楽しむ国", reveal: "ハロウィン：アメリカで家族や地域全体で楽しむ秋の定番イベントとして世界へ広まった" },
+                { code: "de", hint: "10月31日に宗教改革の始まりを記念する「宗教改革記念日」がある国", reveal: "宗教改革記念日：1517年10月31日にルターが95ヶ条の論題を提示した歴史的記念日" }
+            ],
+            "11-01": [
+                { code: "mx", hint: "11月1日〜2日にマリーゴールドの花と骸骨の飾りで先祖を迎える国", reveal: "死者の日（ディア・デ・ムエルトス）：ユネスコ無形文化遺産にも登録された明るく華やかな祭典" }
+            ],
+            "11-02": [
+                { code: "mx", hint: "11月2日に色鮮やかな祭壇を飾り、陽気な音楽で故人を偲ぶ中南米の国", reveal: "死者の日（11月2日）：メキシコ全土がマリーゴールドとパペル・ピカドで彩られる日" },
+                { code: "gt", hint: "11月1日〜2日に先祖へ届くよう巨大な凧を大空に揚げる風習がある中米の国", reveal: "スンパンゴの巨大凧祭り：グアテマラで死者の日に直径10m超のカラフルな凧を揚げる伝統" }
+            ],
+            "11-11": [
+                { code: "kr", hint: "11月11日に細長いお菓子を贈り合う楽しい記念日がある東アジアの国", reveal: "ペペロデー：数字の「1」が並ぶ見た目にちなみ、友人や恋人に細長いお菓子を贈り合う日" },
+                { code: "cn", hint: "11月11日に「独身の日」として世界最大級のセールが開催される大国", reveal: "独身の日（光棍節）：1が4つ並ぶことから始まり、現在では世界最大規模のECイベントに" }
+            ],
+            "12-24": [
+                { code: "de", hint: "クリスマスイブに向けて各地で華やかな「クリスマスマーケット」が開かれる国", reveal: "クリスマスマーケットの本場：ドイツ各地の広場でグリューワインやオーナメントが並ぶ" },
+                { code: "fi", hint: "北極圏の街に「サンタクロース村」がある北欧の国", reveal: "サンタクロースの故郷：フィンランドのロヴァニエミからクリスマスイブに世界へ旅立つ" },
+                { code: "jp", hint: "クリスマスイブに苺のショートケーキやフライドチキンを楽しむ独自の文化がある国", reveal: "日本のクリスマスイブ：ショートケーキやイルミネーションを楽しむ独自の冬文化が定着" }
+            ],
+            "12-25": [
+                { code: "au", hint: "12月25日が真夏にあたり、サーフィン姿のサンタが登場することもある南半球の国", reveal: "真夏のクリスマス：オーストラリアではビーチでのBBQやサーフィンでクリスマスを祝う" },
+                { code: "it", hint: "クリスマスに「パネットーネ」という伝統的な発酵菓子を食べて祝う国", reveal: "イタリアのクリスマス（ナターレ）：ミラノ発祥のパネットーネを家族で囲む伝統" },
+                { code: "gb", hint: "クリスマスにドライフルーツたっぷりの「クリスマスプディング」を囲む国", reveal: "イギリスのクリスマス：家族でローストターキーやクリスマスプディング、クラッカーを楽しむ" }
+            ],
+            "12-26": [
+                { code: "gb", hint: "12月26日を「ボクシングデー」と呼び、プレゼントの箱を開けたりスポーツ観戦を楽しむ国", reveal: "ボクシングデー：イギリスや英連邦諸国で12月26日に祝われる伝統的な休日" },
+                { code: "ca", hint: "12月26日の「ボクシングデー」に大規模な年末セールで賑わう北米の国", reveal: "カナダのボクシングデー：12月26日は祝日となり、各地で盛大なセールが行われる" },
+                { code: "nz", hint: "12月26日の「ボクシングデー」に真夏のヨットレースやアウトドアを楽しむ南半球の国", reveal: "ニュージーランドのボクシングデー：真夏の休日として海辺やスポーツイベントを楽しむ日" }
+            ],
+            "12-31": [
+                { code: "ki", hint: "日付変更線のすぐ西に位置し、世界で一番早く新年を迎える太平洋の島国", reveal: "世界で一番早く新年を迎える国：キリバスのライン諸島（UTC+14）が世界で最初に年を越す" },
+                { code: "es", hint: "大晦日の0時の鐘に合わせて「12粒のブドウ」を食べて幸運を願う風習がある国", reveal: "12粒の幸運のブドウ（ラス・ドセ・ウバス）：スペインの大晦日に12回の鐘の音に合わせて食べる伝統" }
+            ]
+        };
+
+        function dateSeedHash(dateStr, code) {
+            let h = 2166136261;
+            const s = `${dateStr}_${code}`;
+            for (let i = 0; i < s.length; i++) {
+                h ^= s.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0);
+        }
+
+        function getDailyThreeCountries(dateStr) {
+            const { month, day } = parseDateSafe(dateStr);
+            const mmdd = `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+            const picks = [];
+            const usedCodes = new Set();
+
+            const exactAnnivs = COUNTRIES
+                .filter(c => c.anniv.mmdd === mmdd)
+                .sort((a, b) => dateSeedHash(dateStr, a.code) - dateSeedHash(dateStr, b.code));
+
+            const specialEvents = (SPECIAL_DAY_EVENTS[mmdd] || [])
+                .map(ev => ({ ev, country: COUNTRIES.find(item => item.code === ev.code) }))
+                .filter(x => x.country)
+                .sort((a, b) => dateSeedHash(dateStr + "_ev", a.country.code) - dateSeedHash(dateStr + "_ev", b.country.code));
+
+            // 記念日と風習枠が両方ある日は最大2枠を記念日・最低1枠を風習枠にして死にデータを防ぐ
+            const maxAnnivFirst = specialEvents.length > 0 ? 2 : 3;
+
+            for (const c of exactAnnivs) {
+                if (picks.length >= maxAnnivFirst) break;
+                usedCodes.add(c.code);
+                picks.push({
+                    country: c,
+                    kind: "anniv",
+                    hintBadge: `🎉 本日（${month}月${day}日）が「${c.anniv.hint}」！`,
+                    revealBadge: `🎉 本日（${month}月${day}日）が「${c.anniv.name}」！`,
+                    subHint: `地域ヒント：${c.regionName} ／ 本日（${month}月${day}日）の記念日`
+                });
+            }
+
+            for (const { ev, country: c } of specialEvents) {
+                if (picks.length >= 3) break;
+                if (usedCodes.has(c.code)) continue;
+                usedCodes.add(c.code);
+                picks.push({
+                    country: c,
+                    kind: "event",
+                    hintBadge: `✨ ${month}月${day}日の風習・出来事：${ev.hint}`,
+                    revealBadge: `✨ ${month}月${day}日の風習・出来事：${ev.reveal}`,
+                    subHint: `地域ヒント：${c.regionName} ／ ${month}月${day}日ならではのトピック`
+                });
+            }
+
+            for (const c of exactAnnivs) {
+                if (picks.length >= 3) break;
+                if (usedCodes.has(c.code)) continue;
+                usedCodes.add(c.code);
+                picks.push({
+                    country: c,
+                    kind: "anniv",
+                    hintBadge: `🎉 本日（${month}月${day}日）が「${c.anniv.hint}」！`,
+                    revealBadge: `🎉 本日（${month}月${day}日）が「${c.anniv.name}」！`,
+                    subHint: `地域ヒント：${c.regionName} ／ 本日（${month}月${day}日）の記念日`
+                });
+            }
+
+            // 3枠に満たない場合は別日付の記念日を拾わず、日付固定のデイリーピックアップで補完
+            if (picks.length < 3) {
+                const remaining = COUNTRIES
+                    .filter(c => !usedCodes.has(c.code))
+                    .sort((a, b) => dateSeedHash(dateStr + "_pickup", a.code) - dateSeedHash(dateStr + "_pickup", b.code));
+                for (const c of remaining) {
+                    if (picks.length >= 3) break;
+                    usedCodes.add(c.code);
+                    picks.push({
+                        country: c,
+                        kind: "pickup",
+                        hintBadge: `🌍 ${month}月${day}日のデイリーピックアップ（${c.regionName}から選出）`,
+                        revealBadge: `🌍 ${month}月${day}日のデイリーピックアップ：${c.nameJa}（${c.regionName}）`,
+                        subHint: `地域ヒント：${c.regionName} ／ 毎日固定で選ばれるおすすめ枠`
+                    });
+                }
+            }
+
+            return picks;
+        }
+
+        // =========================================================================
+        // 8. 共通UI：詳細解説カードHTML生成
+        // =========================================================================
+        function escAttr(str) {
+            return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        }
+
+        function buildCountryDetailHTML(c, extraDailyBadge = "", idPrefix = "detail") {
+            const sLocal = escAttr(c.nameLocal);
+            const sEn = escAttr(c.nameEn);
+            const sCapLocal = escAttr(c.capLocal);
+            const sCapEn = escAttr(c.capEn);
+            const sLang = escAttr(c.lang);
+            const pronCountryId = `${idPrefix}-pron-country-${c.code}`;
+            const pronCapId = `${idPrefix}-pron-cap-${c.code}`;
+
+            return `
+                <div class="space-y-3.5 text-left">
+                    ${extraDailyBadge ? `
+                        <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
+                            ${extraDailyBadge}
+                        </div>
+                    ` : ""}
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[11px] font-extrabold text-indigo-600 uppercase tracking-wider">国名 (${c.regionName})</span>
+                                <div class="flex gap-1 shrink-0">
+                                    <button type="button" onclick="speakText('${sLocal}', '${c.langCode}', '${sLang}', '${pronCountryId}')" class="px-2 py-0.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[11px] font-bold transition-colors">
+                                        🔊 現地語
+                                    </button>
+                                    <button type="button" onclick="speakText('${sEn}', 'en-US', '英語', '${pronCountryId}')" class="px-2 py-0.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold transition-colors">
+                                        🔊 EN
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="font-black text-slate-800 text-base leading-tight">${c.emoji} ${c.nameJa}</p>
+                            <p class="text-xs text-slate-500 font-semibold">${c.nameEn}</p>
+                            <div class="pt-1 border-t border-slate-200/70 text-xs">
+                                <span class="font-bold text-slate-800">${c.nameLocal}</span>
+                                <span class="text-[11px] text-slate-500 ml-1">(${c.lang})</span>
+                                <p id="${pronCountryId}" class="text-[11px] text-indigo-600 font-semibold mt-0.5 inline-block transition-all">🗣 発音：${c.pronJa}</p>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[11px] font-extrabold text-emerald-600 uppercase tracking-wider">首都</span>
+                                <div class="flex gap-1 shrink-0">
+                                    <button type="button" onclick="speakText('${sCapLocal}', '${c.langCode}', '${sLang}', '${pronCapId}')" class="px-2 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px] font-bold transition-colors">
+                                        🔊 現地語
+                                    </button>
+                                    <button type="button" onclick="speakText('${sCapEn}', 'en-US', '英語', '${pronCapId}')" class="px-2 py-0.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold transition-colors">
+                                        🔊 EN
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="font-black text-slate-800 text-sm sm:text-base leading-tight">🏛️ ${c.capJa}</p>
+                            <p class="text-xs text-slate-500 font-semibold">${c.capEn}</p>
+                            <div class="pt-1 border-t border-slate-200/70 text-xs">
+                                <span class="font-bold text-slate-800">${c.capLocal}</span>
+                                <span class="text-[11px] text-slate-500 ml-1">(${c.lang})</span>
+                                <p id="${pronCapId}" class="text-[11px] text-emerald-600 font-semibold mt-0.5 inline-block transition-all">🗣 発音：${c.capPron}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                            <span class="font-extrabold text-slate-500 block mb-0.5">⏳ 建国年・歴史</span>
+                            <span class="font-bold text-slate-800">${c.founded}</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                            <span class="font-extrabold text-slate-500 block mb-0.5">📅 記念日（${c.anniv.month}月${c.anniv.day}日）</span>
+                            <span class="font-bold text-slate-800">${c.anniv.name}</span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100 text-xs sm:text-sm leading-relaxed">
+                        <span class="font-extrabold text-indigo-700 block mb-1 text-xs">🎨 国旗のモチーフと意味</span>
+                        <p class="text-slate-700">${c.motif}</p>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-rose-50/50 border border-rose-100 text-xs sm:text-sm leading-relaxed space-y-2">
+                        <div>
+                            <span class="font-extrabold text-rose-700 block mb-0.5 text-xs">🇯🇵 日本との国交の歴史・つながり</span>
+                            <p class="text-slate-700">${c.jpHistory}</p>
+                        </div>
+                        ${c.sisterCities ? `
+                        <div class="pt-1.5 border-t border-rose-200/60">
+                            <span class="font-extrabold text-rose-700 block mb-0.5 text-xs">🤝 主な姉妹都市</span>
+                            <p class="text-slate-700">${c.sisterCities}</p>
+                        </div>
+                        ` : ""}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 9. トップ画面 & デイリーロビー画面
+        // =========================================================================
+        function renderStartScreen() {
+            const todayStr = getTodayStr();
+            const { month, day } = parseDateSafe(todayStr);
+            const store = loadStore();
+            const masteredSet = new Set(store.masteredCodes || []);
+            const todayPicks = getDailyThreeCountries(todayStr);
+            const specialCount = todayPicks.filter(p => p.kind === "anniv" || p.kind === "event").length;
+
+            document.getElementById("daily-streak-badge").textContent = `🔥 連続 ${store.dailyStreak} 日`;
+            document.getElementById("daily-done-badge").classList.toggle("hidden", !store.dailyRecords[todayStr]);
+            document.getElementById("daily-date-summary").textContent = specialCount > 0
+                ? `${month}月${day}日の記念日や風習にちなんだ3カ国を出題！`
+                : `${month}月${day}日のデイリーピックアップ3カ国を毎日出題！`;
+
+            // 全体＆5地域コンプリート率
+            const totalMastered = masteredSet.size;
+            const totalPercent = Math.round((totalMastered / COUNTRIES.length) * 100);
+            document.getElementById("comp-total-percent").textContent = `${totalPercent}%`;
+            document.getElementById("comp-total-fraction").textContent = `${totalMastered} / ${COUNTRIES.length}`;
+            document.getElementById("comp-total-bar").style.width = `${totalPercent}%`;
+
+            const compRegionBars = document.getElementById("comp-region-bars");
+            compRegionBars.innerHTML = "";
+            REGIONS.filter(r => r.id !== "all").forEach(r => {
+                const regionList = COUNTRIES.filter(c => c.region === r.id);
+                const done = regionList.filter(c => masteredSet.has(c.code)).length;
+                const pct = Math.round((done / regionList.length) * 100);
+                const box = document.createElement("div");
+                box.className = "bg-white rounded-xl p-2 border border-slate-200/70";
+                box.innerHTML = `
+                    <div class="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1">
+                        <span class="truncate">${r.icon} ${r.label}</span>
+                        <span class="text-indigo-600 shrink-0">${done}/${regionList.length}</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                compRegionBars.appendChild(box);
+            });
+
+            // 地域ボタン
+            const regionGrid = document.getElementById("region-grid");
+            regionGrid.innerHTML = "";
+            REGIONS.forEach(r => {
+                const list = r.id === "all" ? COUNTRIES : COUNTRIES.filter(c => c.region === r.id);
+                const done = list.filter(c => masteredSet.has(c.code)).length;
+                const isSelected = state.selectedRegion === r.id;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `p-2.5 sm:p-3 rounded-2xl border-2 text-left transition-all flex items-center gap-2 ${
+                    isSelected
+                        ? "border-indigo-600 bg-indigo-50/80 text-indigo-900 shadow-sm"
+                        : "border-slate-200 bg-white hover:border-slate-300 text-slate-700"
+                }`;
+                btn.onclick = () => { state.selectedRegion = r.id; renderStartScreen(); };
+                btn.innerHTML = `
+                    <span class="text-lg sm:text-xl">${r.icon}</span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-xs sm:text-sm leading-tight truncate">${r.label}</div>
+                        <div class="text-[11px] ${isSelected ? "text-indigo-600" : "text-slate-400"} font-semibold">${done}/${list.length} 制覇</div>
+                    </div>
+                `;
+                regionGrid.appendChild(btn);
+            });
+
+            // モードボタン
+            const modeGrid = document.getElementById("mode-grid");
+            modeGrid.innerHTML = "";
+            MODES.forEach(m => {
+                const isSelected = state.selectedMode === m.id;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `p-3 rounded-2xl border-2 text-left transition-all ${
+                    isSelected
+                        ? "border-indigo-600 bg-indigo-50/80 text-indigo-900 shadow-sm"
+                        : "border-slate-200 bg-white hover:border-slate-300 text-slate-700"
+                }`;
+                btn.onclick = () => { state.selectedMode = m.id; renderStartScreen(); };
+                btn.innerHTML = `
+                    <div class="font-extrabold text-xs sm:text-sm">${m.label}</div>
+                    <div class="text-[11px] ${isSelected ? "text-indigo-600" : "text-slate-400"} mt-0.5">${m.desc}</div>
+                `;
+                modeGrid.appendChild(btn);
+            });
+
+            // ハイスコア表示
+            const regionObj = REGIONS.find(r => r.id === state.selectedRegion);
+            const modeObj = MODES.find(m => m.id === state.selectedMode);
+            const best = store.highScores[`${state.selectedRegion}_${state.selectedMode}`];
+            document.getElementById("start-highscore-rule").textContent = `${regionObj.label} / ${modeObj.label}`;
+            document.getElementById("start-highscore-val").textContent = best !== undefined ? best.toLocaleString() : "--";
+            document.getElementById("region-count-badge").textContent = `国連加盟 全${COUNTRIES.length}カ国収録`;
+        }
+
+        function openDailyLobby() {
+            state.isPlaying = false;
+            updateNavHighlight("daily");
+            state.dailyDateStr = getTodayStr();
+            document.getElementById("daily-date-picker").value = state.dailyDateStr;
+            renderDailyLobby();
+            showScreen("screen-daily-lobby");
+        }
+
+        function onDailyDateChange() {
+            const val = document.getElementById("daily-date-picker").value;
+            if (val) {
+                state.dailyDateStr = val;
+                renderDailyLobby();
+            }
+        }
+
+        function resetDailyToToday() {
+            state.dailyDateStr = getTodayStr();
+            document.getElementById("daily-date-picker").value = state.dailyDateStr;
+            renderDailyLobby();
+        }
+
+        function renderDailyLobby() {
+            const { month, day } = parseDateSafe(state.dailyDateStr);
+            const isToday = state.dailyDateStr === getTodayStr();
+            document.getElementById("daily-lobby-title").textContent = `📅 ${month}月${day}日の3カ国クイズ${isToday ? "（今日）" : ""}`;
+            document.getElementById("btn-reset-today").classList.toggle("hidden", isToday);
+
+            const picks = getDailyThreeCountries(state.dailyDateStr);
+            state.dailyPicks = picks;
+
+            const listEl = document.getElementById("daily-preview-list");
+            listEl.innerHTML = "";
+            picks.forEach((p, idx) => {
+                const div = document.createElement("div");
+                div.className = "p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-start gap-3";
+                div.innerHTML = `
+                    <span class="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-700 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">Q${idx + 1}</span>
+                    <div class="text-xs sm:text-sm">
+                        <p class="font-extrabold text-slate-800">${p.hintBadge}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">${p.subHint}</p>
+                    </div>
+                `;
+                listEl.appendChild(div);
+            });
+
+            const store = loadStore();
+            const rec = store.dailyRecords[state.dailyDateStr];
+            document.getElementById("daily-lobby-streak").textContent = `🔥 ${store.dailyStreak} 日連続`;
+            document.getElementById("daily-lobby-best").textContent = rec ? `${rec.score} pt (${rec.correctCount}/3問)` : "未挑戦";
+        }
+
+        // =========================================================================
+        // 10. クイズ進行ロジック（プリロード・チラつき防止・激似制御）
+        // =========================================================================
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function preloadFlag(code) {
+            if (!code) return;
+            const img = new Image();
+            img.src = `https://flagcdn.com/w320/${code}.png`;
+        }
+
+        function updateComboBadge() {
+            const badge = document.getElementById("quiz-combo-badge");
+            if (!badge) return;
+            if (state.combo >= 2) {
+                badge.textContent = `🔥 ${state.combo} コンボ`;
+                badge.classList.remove("hidden");
+            } else {
+                badge.classList.add("hidden");
+            }
+        }
+
+        function resetQuizStats() {
+            state.isPlaying = true;
+            state.isAnswered = false;
+            state.questionIndex = 0;
+            state.score = 0;
+            state.correctCount = 0;
+            state.newlyMasteredCount = 0;
+            state.combo = 0;
+            state.maxCombo = 0;
+            state.wrongList = [];
+            state.historyList = [];
+        }
+
+        function startNormalQuiz() {
+            const regionPool = state.selectedRegion === "all"
+                ? [...COUNTRIES]
+                : COUNTRIES.filter(c => c.region === state.selectedRegion);
+            const modeObj = MODES.find(m => m.id === state.selectedMode);
+
+            let questionPool = regionPool;
+            if (modeObj.type === "unmastered") {
+                const masteredSet = new Set(loadStore().masteredCodes || []);
+                const unmastered = regionPool.filter(c => !masteredSet.has(c.code));
+                if (unmastered.length === 0) {
+                    showToast("🎉 この地域の国旗はすべて制覇済みです！別の地域か通常モードをお試しください。", 3600);
+                    return;
+                }
+                questionPool = unmastered;
+            }
+
+            state.quizKind = "normal";
+            resetQuizStats();
+            state.pool = regionPool;
+            state.queue = shuffle(questionPool);
+            state.totalQuestions = Math.min(modeObj.limit, questionPool.length);
+
+            showScreen("screen-quiz");
+            loadQuestion();
+        }
+
+        function startDailyQuiz() {
+            state.quizKind = "daily";
+            resetQuizStats();
+            state.pool = [...COUNTRIES];
+            state.dailyPicks = getDailyThreeCountries(state.dailyDateStr);
+            state.totalQuestions = 3;
+
+            showScreen("screen-quiz");
+            loadQuestion();
+        }
+
+        function startSpecialQuiz(kind, limit = 10) {
+            state.quizKind = kind === "similar" ? "special_similar" : "special_festivals";
+            resetQuizStats();
+            state.pool = [...COUNTRIES];
+
+            if (kind === "similar") {
+                const count = Math.min(limit, SIMILAR_FLAG_PAIRS.length);
+                state.similarLimit = count;
+                const pickedPairs = shuffle(SIMILAR_FLAG_PAIRS).slice(0, count);
+                state.specialItems = pickedPairs.map(pair => {
+                    const swap = Math.random() < 0.5;
+                    const targetCode = swap ? pair.codes[1] : pair.codes[0];
+                    const peerCode = swap ? pair.codes[0] : pair.codes[1];
+                    const target = COUNTRIES.find(c => c.code === targetCode);
+                    const peer = COUNTRIES.find(c => c.code === peerCode);
+                    return {
+                        country: target,
+                        peer: peer,
+                        tip: pair.tip,
+                        hintBadge: `🪞 そっくり国旗2択チャレンジ（全${count}問）：色・比率・紋章の違いを見極めよう！`,
+                        revealBadge: `💡 見分けポイント：${pair.tip}`
+                    };
+                }).filter(item => item.country && item.peer);
+            } else {
+                const allEvents = [];
+                Object.entries(SPECIAL_DAY_EVENTS).forEach(([mmdd, list]) => {
+                    const [m, d] = mmdd.split("-").map(Number);
+                    list.forEach(ev => {
+                        const c = COUNTRIES.find(item => item.code === ev.code);
+                        if (c) {
+                            allEvents.push({
+                                country: c,
+                                hintBadge: `🎊 ${m}月${d}日の風習・出来事：${ev.hint}`,
+                                revealBadge: `🎊 ${m}月${d}日の風習・出来事：${ev.reveal}`
+                            });
+                        }
+                    });
+                });
+                const unique = [];
+                const seen = new Set();
+                for (const item of shuffle(allEvents)) {
+                    if (seen.has(item.country.code)) continue;
+                    seen.add(item.country.code);
+                    unique.push(item);
+                    if (unique.length >= 10) break;
+                }
+                state.specialItems = unique;
+            }
+
+            state.totalQuestions = state.specialItems.length;
+            showScreen("screen-quiz");
+            loadQuestion();
+        }
+
+        function retryLastMode() {
+            if (state.quizKind === "daily") startDailyQuiz();
+            else if (state.quizKind === "special_similar") startSpecialQuiz("similar", state.similarLimit);
+            else if (state.quizKind === "special_festivals") startSpecialQuiz("festivals");
+            else startNormalQuiz();
+        }
+
+        function loadQuestion() {
+            state.isAnswered = false;
+            let target = null;
+            let nextPreviewCode = null;
+            state.currentDailyMeta = null;
+
+            const dailyBanner = document.getElementById("quiz-daily-banner");
+            if (state.quizKind === "daily") {
+                const pick = state.dailyPicks[state.questionIndex];
+                target = pick.country;
+                state.currentDailyMeta = pick;
+                dailyBanner.classList.remove("hidden");
+                document.getElementById("quiz-daily-banner-text").textContent = pick.hintBadge;
+                if (state.dailyPicks[state.questionIndex + 1]) {
+                    nextPreviewCode = state.dailyPicks[state.questionIndex + 1].country.code;
+                }
+            } else if (state.quizKind === "special_similar" || state.quizKind === "special_festivals") {
+                const item = state.specialItems[state.questionIndex];
+                target = item.country;
+                state.currentDailyMeta = item;
+                dailyBanner.classList.remove("hidden");
+                document.getElementById("quiz-daily-banner-text").textContent = item.hintBadge;
+                if (item.peer) preloadFlag(item.peer.code);
+                if (state.specialItems[state.questionIndex + 1]) {
+                    nextPreviewCode = state.specialItems[state.questionIndex + 1].country.code;
+                }
+            } else {
+                dailyBanner.classList.add("hidden");
+                if (state.queue.length === 0) state.queue = shuffle(state.pool);
+                target = state.queue.pop();
+                if (state.queue.length > 0) {
+                    nextPreviewCode = state.queue[state.queue.length - 1].code;
+                }
+            }
+
+            preloadFlag(nextPreviewCode);
+            state.currentQuestion = target;
+
+            // 選択肢生成（そっくり特集は2択、それ以外は4択）
+            if (state.quizKind === "special_similar" && state.currentDailyMeta && state.currentDailyMeta.peer) {
+                state.currentOptions = shuffle([target, state.currentDailyMeta.peer]);
+            } else {
+                let distractors = shuffle(
+                    state.pool.filter(c => c.code !== target.code && c.region === target.region && !areSimilarFlags(c.code, target.code))
+                ).slice(0, 3);
+                if (distractors.length < 3) {
+                    const extra = shuffle(
+                        COUNTRIES.filter(c => c.code !== target.code && !distractors.some(d => d.code === c.code) && !areSimilarFlags(c.code, target.code))
+                    );
+                    distractors = [...distractors, ...extra].slice(0, 3);
+                }
+                state.currentOptions = shuffle([target, ...distractors]);
+            }
+
+            document.getElementById("quiz-progress-text").textContent = `第 ${state.questionIndex + 1} / ${state.totalQuestions} 問`;
+            document.getElementById("quiz-progress-bar").style.width = `${(state.questionIndex / state.totalQuestions) * 100}%`;
+            document.getElementById("quiz-score-text").textContent = state.score.toLocaleString();
+            updateComboBadge();
+            document.getElementById("quiz-feedback").classList.add("hidden");
+            document.getElementById("quiz-result-stamp").classList.add("hidden");
+
+            // チラつき完全防止：前の画像を消し、スケルトン表示→読み込み完了でフェードイン
+            const imgEl = document.getElementById("quiz-flag-img");
+            const skeletonEl = document.getElementById("quiz-flag-skeleton");
+            const fallbackEl = document.getElementById("quiz-flag-fallback");
+            const requestCode = target.code;
+
+            imgEl.classList.remove("hidden", "animate-shake", "animate-pulse-success");
+            imgEl.classList.add("opacity-0");
+            fallbackEl.classList.add("hidden");
+            fallbackEl.textContent = target.emoji;
+            skeletonEl.classList.remove("hidden");
+
+            imgEl.onload = () => {
+                if (!state.currentQuestion || state.currentQuestion.code !== requestCode) return;
+                skeletonEl.classList.add("hidden");
+                imgEl.classList.remove("opacity-0");
+            };
+            imgEl.onerror = () => {
+                if (!state.currentQuestion || state.currentQuestion.code !== requestCode) return;
+                skeletonEl.classList.add("hidden");
+                imgEl.classList.add("hidden");
+                fallbackEl.classList.remove("hidden");
+            };
+            imgEl.src = `https://flagcdn.com/w320/${target.code}.png`;
+
+            const optionsEl = document.getElementById("quiz-options");
+            optionsEl.innerHTML = "";
+            state.currentOptions.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.id = `opt-btn-${idx}`;
+                btn.className = "p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 active:scale-[0.98] text-left font-bold text-slate-800 transition-all flex items-center gap-3 shadow-sm";
+                btn.onclick = () => selectAnswer(idx);
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 font-black text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm sm:text-base font-extrabold leading-tight truncate">${opt.nameJa}</div>
+                        <div class="text-[11px] text-slate-400 font-semibold truncate">${opt.nameEn}</div>
+                    </div>
+                `;
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function buildSimilarCompareCardHTML(target, peer, tip) {
+            return `
+                <div class="mb-4 p-3.5 rounded-2xl bg-amber-50/80 border-2 border-amber-200 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-black text-amber-900 flex items-center gap-1.5">
+                            <span>🪞</span> そっくり国旗 並列比較（実比率）
+                        </span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">見比べて覚えよう！</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+                        <div class="bg-white rounded-xl p-2.5 border-2 border-emerald-400 flex flex-col items-center text-center gap-1.5 shadow-sm">
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✅ 正解（出題）</span>
+                            <div class="flag-stage w-full rounded-lg p-2 flex items-center justify-center h-24 sm:h-28">
+                                <img src="https://flagcdn.com/w320/${target.code}.png" alt="${target.nameJa}"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                                     class="flag-thumb h-16 sm:h-20 w-auto max-w-full object-contain rounded bg-white" />
+                                <span class="hidden text-5xl">${target.emoji}</span>
+                            </div>
+                            <p class="font-extrabold text-slate-800 text-xs sm:text-sm leading-tight">${target.emoji} ${target.nameJa}</p>
+                            <p class="text-[10px] text-slate-500 truncate w-full">${target.nameEn}</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex flex-col items-center text-center gap-1.5 shadow-sm">
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">🪞 そっくり先</span>
+                            <div class="flag-stage w-full rounded-lg p-2 flex items-center justify-center h-24 sm:h-28">
+                                <img src="https://flagcdn.com/w320/${peer.code}.png" alt="${peer.nameJa}"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                                     class="flag-thumb h-16 sm:h-20 w-auto max-w-full object-contain rounded bg-white" />
+                                <span class="hidden text-5xl">${peer.emoji}</span>
+                            </div>
+                            <p class="font-extrabold text-slate-800 text-xs sm:text-sm leading-tight">${peer.emoji} ${peer.nameJa}</p>
+                            <p class="text-[10px] text-slate-500 truncate w-full">${peer.nameEn}</p>
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-white border border-amber-300/80 text-xs sm:text-sm text-slate-800 leading-relaxed">
+                        <span class="font-extrabold text-amber-700 mr-1">💡 見分けポイント：</span>${tip}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (!state.isPlaying || state.isAnswered) return;
+            state.isAnswered = true;
+
+            const selected = state.currentOptions[selectedIndex];
+            const correct = state.currentQuestion;
+            const isCorrect = selected.code === correct.code;
+
+            state.historyList.push({ country: correct, isCorrect, yourAnswer: selected.nameJa });
+
+            const imgEl = document.getElementById("quiz-flag-img");
+            const stampEl = document.getElementById("quiz-result-stamp");
+            const feedbackEl = document.getElementById("quiz-feedback");
+            const feedbackHeader = document.getElementById("feedback-header");
+            const feedbackTitle = document.getElementById("feedback-title");
+            const detailBody = document.getElementById("feedback-detail-body");
+
+            state.currentOptions.forEach((opt, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                btn.disabled = true;
+                btn.classList.remove("hover:border-indigo-400", "hover:bg-indigo-50/40", "active:scale-[0.98]");
+                if (opt.code === correct.code) {
+                    btn.classList.remove("border-slate-200", "bg-white");
+                    btn.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.remove("border-slate-200", "bg-white");
+                    btn.classList.add("border-rose-500", "bg-rose-50", "text-rose-900");
+                } else {
+                    btn.classList.add("opacity-50");
+                }
+            });
+
+            if (isCorrect) {
+                state.correctCount++;
+                state.combo++;
+                if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+                const gained = 100 + Math.min(state.combo - 1, 10) * 20;
+                state.score += gained;
+                const newlyMastered = markCountryMastered(correct.code);
+                if (newlyMastered) state.newlyMasteredCount++;
+                playSound("correct");
+                imgEl.classList.add("animate-pulse-success");
+
+                stampEl.textContent = newlyMastered ? "⭕ 初制覇！" : "⭕ 正解！";
+                stampEl.className = "absolute top-3 right-3 px-3 py-1 rounded-full font-black text-xs sm:text-sm shadow-md bg-emerald-500 text-white animate-pop-in";
+                feedbackEl.className = "rounded-2xl border border-emerald-300 overflow-hidden animate-pop-in shadow-sm";
+                feedbackHeader.className = "px-4 py-3 bg-emerald-50 flex flex-wrap items-center justify-between gap-2";
+                feedbackTitle.innerHTML = `<span class="text-emerald-800">⭕ 正解！ (+${gained} pt)${newlyMastered ? ' <span class="ml-1 px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 text-[11px]">図鑑NEW!</span>' : ""}</span>`;
+            } else {
+                state.combo = 0;
+                state.wrongList.push({ country: correct, yourAnswer: selected.nameJa });
+                playSound("wrong");
+                imgEl.classList.add("animate-shake");
+
+                stampEl.textContent = "❌ 不正解";
+                stampEl.className = "absolute top-3 right-3 px-3 py-1 rounded-full font-black text-xs sm:text-sm shadow-md bg-rose-500 text-white animate-pop-in";
+                feedbackEl.className = "rounded-2xl border border-rose-300 overflow-hidden animate-pop-in shadow-sm";
+                feedbackHeader.className = "px-4 py-3 bg-rose-50 flex flex-wrap items-center justify-between gap-2";
+                feedbackTitle.innerHTML = `<span class="text-rose-800">❌ 不正解… 正解は「${correct.nameJa}」</span>`;
+            }
+
+            if (state.currentDailyMeta) {
+                document.getElementById("quiz-daily-banner-text").textContent = state.currentDailyMeta.revealBadge;
+            }
+            if (state.quizKind === "special_similar" && state.currentDailyMeta && state.currentDailyMeta.peer) {
+                const compareHTML = buildSimilarCompareCardHTML(correct, state.currentDailyMeta.peer, state.currentDailyMeta.tip);
+                detailBody.innerHTML = compareHTML + buildCountryDetailHTML(correct, "", "quiz");
+            } else {
+                const extraBadge = state.currentDailyMeta ? state.currentDailyMeta.revealBadge : "";
+                detailBody.innerHTML = buildCountryDetailHTML(correct, extraBadge, "quiz");
+            }
+
+            document.getElementById("quiz-score-text").textContent = state.score.toLocaleString();
+            updateComboBadge();
+
+            const isLast = (state.questionIndex + 1 >= state.totalQuestions);
+            document.querySelectorAll(".btn-next-label").forEach(el => {
+                el.textContent = isLast ? "結果を見る" : "次の問題へ";
+            });
+            document.getElementById("quiz-progress-bar").style.width = `${((state.questionIndex + 1) / state.totalQuestions) * 100}%`;
+        }
+
+        function nextQuestion() {
+            if (!state.isPlaying || !state.isAnswered) return;
+            state.questionIndex++;
+            if (state.questionIndex >= state.totalQuestions) {
+                finishQuiz();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        // =========================================================================
+        // 11. 結果画面
+        // =========================================================================
+        function finishQuiz() {
+            state.isPlaying = false;
+            playSound("finish");
+
+            const answeredTotal = state.historyList.length;
+            const accuracy = answeredTotal > 0 ? Math.round((state.correctCount / answeredTotal) * 100) : 0;
+
+            const newRecEl = document.getElementById("result-new-record");
+            const dailyBadgeEl = document.getElementById("result-daily-badge");
+            const newlyMasteredEl = document.getElementById("result-newly-mastered-badge");
+            newRecEl.classList.add("hidden");
+            dailyBadgeEl.classList.add("hidden");
+
+            if (state.newlyMasteredCount > 0) {
+                newlyMasteredEl.textContent = `✨ 新規制覇 +${state.newlyMasteredCount}カ国`;
+                newlyMasteredEl.classList.remove("hidden");
+            } else {
+                newlyMasteredEl.classList.add("hidden");
+            }
+
+            if (state.quizKind === "daily") {
+                saveDailyResult(state.dailyDateStr, state.score, state.correctCount);
+                const { month, day } = parseDateSafe(state.dailyDateStr);
+                document.getElementById("result-rule-label").textContent = `📅 ${month}月${day}日の3カ国クイズ`;
+                dailyBadgeEl.classList.remove("hidden");
+            } else if (state.quizKind === "special_similar") {
+                document.getElementById("result-rule-label").textContent = `🪞 特集：そっくり国旗2択チャレンジ（${state.similarLimit}問）`;
+            } else if (state.quizKind === "special_festivals") {
+                document.getElementById("result-rule-label").textContent = "🎊 特集：世界の祝祭・風習クイズ";
+            } else {
+                const isNew = saveHighScore(state.selectedRegion, state.selectedMode, state.score);
+                if (isNew) newRecEl.classList.remove("hidden");
+                const rLabel = REGIONS.find(r => r.id === state.selectedRegion).label;
+                const mLabel = MODES.find(m => m.id === state.selectedMode).label;
+                document.getElementById("result-rule-label").textContent = `${rLabel} / ${mLabel}`;
+            }
+
+            let rank = "C", rankColor = "bg-slate-100 text-slate-700 border-slate-300", comment = "次はもっと上を目指そう！";
+            if (accuracy >= 90) { rank = "S"; rankColor = "bg-amber-100 text-amber-600 border-amber-300"; comment = "国旗マスター級の知識です！"; }
+            else if (accuracy >= 70) { rank = "A"; rankColor = "bg-indigo-100 text-indigo-600 border-indigo-300"; comment = "素晴らしい成績です！"; }
+            else if (accuracy >= 50) { rank = "B"; rankColor = "bg-emerald-100 text-emerald-600 border-emerald-300"; comment = "なかなかの実力です！"; }
+
+            const rankBadge = document.getElementById("result-rank-badge");
+            rankBadge.textContent = rank;
+            rankBadge.className = `w-20 h-20 rounded-2xl flex items-center justify-center text-5xl font-black shadow-lg border-2 ${rankColor}`;
+
+            document.getElementById("result-score").textContent = state.score.toLocaleString();
+            document.getElementById("result-comment").textContent = comment;
+            document.getElementById("result-correct").textContent = `${state.correctCount} / ${answeredTotal}`;
+            document.getElementById("result-accuracy").textContent = `${accuracy}%`;
+            document.getElementById("result-max-combo").textContent = state.maxCombo;
+
+            const showAll = state.quizKind !== "normal";
+            const itemsToShow = showAll ? state.historyList : state.wrongList.map(w => ({ ...w, isCorrect: false }));
+
+            const reviewContainer = document.getElementById("result-review-container");
+            const reviewList = document.getElementById("result-review-list");
+            const perfectBox = document.getElementById("result-perfect-box");
+
+            document.getElementById("result-review-title").innerHTML = showAll
+                ? `<span>📚</span> 出題された国の振り返り`
+                : `<span>📝</span> 間違えた問題の復習`;
+
+            perfectBox.classList.toggle("hidden", !(state.wrongList.length === 0 && answeredTotal > 0));
+
+            if (itemsToShow.length === 0) {
+                reviewContainer.classList.add("hidden");
+            } else {
+                reviewContainer.classList.remove("hidden");
+                reviewList.innerHTML = "";
+                itemsToShow.forEach(item => {
+                    const c = item.country;
+                    const row = document.createElement("button");
+                    row.type = "button";
+                    row.className = "w-full text-left flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-indigo-50/70 border border-slate-200/80 transition-colors";
+                    row.onclick = () => openCountryModal(c.code);
+                    row.innerHTML = `
+                        <img src="https://flagcdn.com/w80/${c.code}.png" alt="${c.nameJa}"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                             class="flag-thumb w-12 h-8 object-contain rounded bg-white shrink-0" />
+                        <span class="hidden text-2xl shrink-0">${c.emoji}</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-slate-800 text-sm truncate">${c.nameJa} <span class="text-xs font-normal text-slate-400">(${c.nameEn})</span></p>
+                            <p class="text-xs text-slate-500 truncate">首都：${c.capJa}</p>
+                            <p class="text-[11px] text-slate-400 truncate">${c.motif}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            ${item.isCorrect
+                                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">⭕ 正解</span>`
+                                : `<span class="text-[10px] text-rose-500 font-bold block">あなたの回答</span><span class="text-xs text-slate-600 font-semibold">${item.yourAnswer}</span>`
+                            }
+                        </div>
+                    `;
+                    reviewList.appendChild(row);
+                });
+            }
+
+            showScreen("screen-result");
+        }
+
+        // =========================================================================
+        // 12. 国旗図鑑（全193カ国・150ms debounce検索・制覇バッジ）
+        // =========================================================================
+        let encycSearchTimer = null;
+
+        function onEncycSearchInput() {
+            if (encycSearchTimer) clearTimeout(encycSearchTimer);
+            encycSearchTimer = setTimeout(renderEncyclopedia, 150);
+        }
+
+        function toggleEncycUnmastered() {
+            state.encycOnlyUnmastered = !state.encycOnlyUnmastered;
+            const btn = document.getElementById("encyc-unmastered-btn");
+            if (state.encycOnlyUnmastered) {
+                btn.textContent = "☑️ 未正解のみ表示中";
+                btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold border border-indigo-600 bg-indigo-50 text-indigo-700 transition-all";
+            } else {
+                btn.textContent = "⬜ 未正解のみ表示";
+                btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition-all";
+            }
+            renderEncyclopedia();
+        }
+
+        function renderEncyclopediaFilters() {
+            const container = document.getElementById("encyc-region-filters");
+            container.innerHTML = "";
+            REGIONS.forEach(r => {
+                const active = state.encycRegion === r.id;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    active ? "bg-indigo-600 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`;
+                btn.textContent = `${r.icon} ${r.label}`;
+                btn.onclick = () => {
+                    state.encycRegion = r.id;
+                    renderEncyclopediaFilters();
+                    renderEncyclopedia();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderEncyclopedia() {
+            const q = (document.getElementById("encyc-search").value || "").trim().toLowerCase();
+            const masteredSet = new Set(loadStore().masteredCodes || []);
+
+            const filtered = COUNTRIES.filter(c => {
+                if (state.encycRegion !== "all" && c.region !== state.encycRegion) return false;
+                if (state.encycOnlyUnmastered && masteredSet.has(c.code)) return false;
+                if (!q) return true;
+                const hay = [
+                    c.nameJa, c.nameEn, c.nameLocal, c.lang,
+                    c.capJa, c.capEn, c.capLocal, c.motif, c.anniv.name,
+                    c.jpHistory, c.sisterCities
+                ].join(" ").toLowerCase();
+                return hay.includes(q);
+            });
+
+            document.getElementById("encyc-count").textContent = `${filtered.length}カ国表示中`;
+            const grid = document.getElementById("encyc-grid");
+            grid.innerHTML = "";
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-10 text-center text-sm text-slate-400">条件に一致する国が見つかりませんでした。</div>`;
+                return;
+            }
+
+            const frag = document.createDocumentFragment();
+            filtered.forEach(c => {
+                const isMastered = masteredSet.has(c.code);
+                const card = document.createElement("button");
+                card.type = "button";
+                card.className = "text-left p-3 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md transition-all flex flex-col gap-2.5 relative";
+                card.onclick = () => openCountryModal(c.code);
+                card.innerHTML = `
+                    <div class="flag-stage rounded-xl p-3 flex items-center justify-center h-24 relative">
+                        <img src="https://flagcdn.com/w160/${c.code}.png" alt="${c.nameJa}" loading="lazy"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                             class="flag-thumb max-h-16 w-auto rounded object-contain bg-white" />
+                        <span class="hidden text-5xl">${c.emoji}</span>
+                        ${isMastered ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold shadow-sm">✅ 制覇</span>` : ""}
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between gap-1">
+                            <p class="font-extrabold text-slate-800 text-sm truncate">${c.nameJa}</p>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-bold shrink-0">${c.regionName}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 truncate">${c.nameEn} ／ ${c.nameLocal}</p>
+                        <p class="text-[11px] text-indigo-600 font-semibold mt-1 truncate">🏛️ ${c.capJa}</p>
+                    </div>
+                `;
+                frag.appendChild(card);
+            });
+            grid.appendChild(frag);
+        }
+
+        function openCountryModal(code) {
+            const c = COUNTRIES.find(item => item.code === code);
+            if (!c) return;
+            document.getElementById("modal-title").innerHTML = `<span>${c.emoji}</span><span>${c.nameJa}</span><span class="text-xs font-semibold text-slate-400">${c.nameEn}</span>`;
+            document.getElementById("modal-body").innerHTML = `
+                <div class="flag-stage rounded-2xl p-5 flex items-center justify-center">
+                    <img src="https://flagcdn.com/w320/${c.code}.png" alt="${c.nameJa}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                         class="flag-img max-h-36 w-auto rounded-lg object-contain bg-white" />
+                    <span class="hidden text-7xl">${c.emoji}</span>
+                </div>
+                ${buildCountryDetailHTML(c, "", "modal")}
+            `;
+            document.getElementById("detail-modal").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            document.getElementById("detail-modal").classList.add("hidden");
+        }
+
+        // =========================================================================
+        // 13. キーボードショートカット（モーダル・入力欄での誤爆防止付き）& 初期化
+        // =========================================================================
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeModal();
+                closeSettingsModal();
+                return;
+            }
+            // モーダル表示中やinput/textareaフォーカス時はショートカットを無効化
+            const activeTag = document.activeElement ? document.activeElement.tagName : "";
+            if (isAnyModalOpen() || activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+
+            if (!state.isPlaying) return;
+            if (!state.isAnswered && ["1", "2", "3", "4"].includes(e.key)) {
+                const idx = parseInt(e.key, 10) - 1;
+                if (idx < state.currentOptions.length) selectAnswer(idx);
+            } else if (state.isAnswered && e.key === "Enter") {
+                e.preventDefault();
+                nextQuestion();
+            }
+        });
+
+        window.onload = () => {
+            refreshVoices();
+            renderStartScreen();
+        };
+    </script>
+</body>
+</html>
